@@ -1,0 +1,4 @@
+SIG undefined4 r3:4
+PARAM 0 param_1 int 4 r3:4
+PARAM 1 param_2 uint 4 r4:4
+PARAM 2 param_3 undefined4 4 r5:4

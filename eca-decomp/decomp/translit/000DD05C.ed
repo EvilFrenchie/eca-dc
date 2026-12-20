@@ -1,0 +1,21 @@
+sha256 b3304dc76380edcdcc702a05219e2e486542579af5bf0e209ba67ed2caa32a1a
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0xDD05C (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (parse: 000DD05C.c:193:32: before: :); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */
+@ 4 5 2
++/* callers read r3: as the machine code leaves it */
++uint32_t d_000DD05C(void)
+@ 610 612 2
++    { if (c->lr != lr0_) goto dispatch_lr; return c->r[3]; } /* 0DD914 */
++    return c->r[3];
+@ 618 619 1
++    default: call_indirect(c, c->ctr); return c->r[3];
+@ 626 627 1
++    default: lr_jump(c); return c->r[3];
+@ 644 645 1
++    default: return c->r[3];
+@ 646 646 1
++    return c->r[3];
+@ 651 652 1
++    c->r[3] = d_000DD05C();

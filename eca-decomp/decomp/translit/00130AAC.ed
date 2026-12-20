@@ -1,0 +1,5 @@
+sha256 769706adc51eb7065663c592988055a54839c95c3b7b9e19f2269ef63f66aba6
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0x130AAC (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (Ghidra removed code (a wait on memory changed by interrupts)); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */

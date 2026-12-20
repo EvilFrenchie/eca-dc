@@ -1,0 +1,13 @@
+sha256 0935174eab3f7e1362297d51a45a613bd04ec6bd9043f0e268e2cd00c9d78a98
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0x1ABE8 (game) TODO-READABLE. Kept at register level because its draft passes 0xA4B88
++   a register (r6) that the machine code sets once to 0xF39B4 and its callees may change: no C
++   argument says that. A readable rewrite has to keep r6 / r7 / r8 as the machine code leaves them. */
+@ 50 51 1
++    c->lr = 0x1AC88u; CALL_LOG(c, 0x2CDF0u); vec_hook_ppc(c); UNWIND_CHECK_LOCAL(0x1AC88u); /* 01AC84 */
+@ 69 70 1
++    c->lr = 0x1ACD0u; CALL_LOG(c, 0x2CDF0u); vec_hook_ppc(c); UNWIND_CHECK_LOCAL(0x1ACD0u); /* 01ACCC */
+@ 87 88 1
++    c->lr = 0x1AD14u; CALL_LOG(c, 0x2CDF0u); vec_hook_ppc(c); UNWIND_CHECK_LOCAL(0x1AD14u); /* 01AD10 */
+@ 125 126 1
++    c->lr = 0x1ADA8u; CALL_LOG(c, 0xCA45Cu); vec_length_ppc(c); UNWIND_CHECK_LOCAL(0x1ADA8u); /* 01ADA4 */

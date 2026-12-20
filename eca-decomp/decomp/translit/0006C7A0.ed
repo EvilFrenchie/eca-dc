@@ -1,0 +1,29 @@
+sha256 c12de2615bf97c0a59706a58a7846cea5da919510d50ced8126b3715572e18a7
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0x6C7A0 (game, the care timer: a task callback run by 0xDC164) TODO-READABLE. Kept at
++   register level because the draft leaves different scratch float registers (f0, f11-f13), and in
++   the Dreamcast float mode something run after it reads one: the frames differed. */
+@ 4 5 1
++void care_timer_task(void)
+@ 8 8 1
++    const uint32_t obj0_ = c->r[3];   /* diagnostic (ECA_DIAG_6C7A0): r30 should keep it */
+@ 95 95 7
++#ifdef ECA_DIAG_6C7A0
++    if (c->r[30] != obj0_ || c->r[3] > 255u) {
++        extern void rt_diag(const char *fmt, ...); static unsigned n_;
++        if (n_++ < 20) rt_diag("6C7A0 at %08X: r30 %08X (entry r3 %08X), index r3 %08X r4 %08X, [r30+128] %08X r28 %08X r31 %08X\n",
++                              0x6C8ECu, c->r[30], obj0_, c->r[3], c->r[4], RD32(c->r[30] + 128u), c->r[28], c->r[31]);
++    }
++#endif
+@ 121 122 1
++    c->lr = 0x6C948u; CALL_LOG(c, 0xCA424u); vec_length2d_ppc(c); UNWIND_CHECK_LOCAL(0x6C948u); /* 06C944 */
+@ 173 173 7
++#ifdef ECA_DIAG_6C7A0
++    if (c->r[30] != obj0_ || c->r[3] > 255u) {
++        extern void rt_diag(const char *fmt, ...); static unsigned n_;
++        if (n_++ < 20) rt_diag("6C7A0 at %08X: r30 %08X (entry r3 %08X), index r3 %08X r4 %08X, [r30+128] %08X r28 %08X r31 %08X\n",
++                              0x6CA0Cu, c->r[30], obj0_, c->r[3], c->r[4], RD32(c->r[30] + 128u), c->r[28], c->r[31]);
++    }
++#endif
+@ 228 229 1
++    care_timer_task();

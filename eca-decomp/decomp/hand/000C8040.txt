@@ -1,0 +1,14 @@
+SIG void <VOID>
+GLOBAL DAT_003b2b24 003B2B24 4 int
+GLOBAL DAT_f118000c F118000C 1 undefined
+GLOBAL DAT_003b2b40 003B2B40 4 undefined4
+GLOBAL DAT_003b2cd4 003B2CD4 1 undefined
+GLOBAL DAT_f118000c F118000C 1 undefined
+GLOBAL DAT_003b2f6c 003B2F6C 4 undefined4
+LOCAL auStack_50 -80 16 undefined1[16]
+LOCAL local_40 -64 4 undefined4
+LOCAL local_3c -60 4 undefined4
+LOCAL local_38 -56 4 undefined4
+LOCAL local_30 -48 4 undefined4
+LOCAL local_2c -44 4 undefined4
+LOCAL local_20 -32 4 undefined_*

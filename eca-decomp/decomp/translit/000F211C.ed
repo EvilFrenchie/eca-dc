@@ -1,0 +1,7 @@
+sha256 cdbc7e9187275e03417f590498a8d5765bfa8a77a3c97a1f68795ea7e40d3a9a
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0xF211C (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (unrecovered control flow); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */
+@ 15 16 1
++    c->lr = 0x47C0u; CALL_LOG(c, 0xCB614u); mtx_pop_ppc(c); UNWIND_CHECK_LOCAL(0x47C0u); /* 0047BC */

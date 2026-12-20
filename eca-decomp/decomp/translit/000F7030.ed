@@ -1,0 +1,29 @@
+sha256 779b4aaff49baa8a64c14f8c5ae94c4c3bd6e14863fe1fae55528e265eb54dfd
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0xF7030 (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (no draft); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */
+@ 54 55 1
++    c->lr = 0x19A8u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19A8u); /* 0019A4 */
+@ 58 59 1
++    c->lr = 0x19B4u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19B4u); /* 0019B0 */
+@ 62 63 1
++    c->lr = 0x19C0u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19C0u); /* 0019BC */
+@ 66 67 1
++    c->lr = 0x19CCu; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19CCu); /* 0019C8 */
+@ 70 71 1
++    c->lr = 0x19D8u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19D8u); /* 0019D4 */
+@ 74 75 1
++    c->lr = 0x19E4u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19E4u); /* 0019E0 */
+@ 126 127 1
++    c->lr = 0x6648u; CALL_LOG(c, 0xC3C10u); rng_next_ppc(c); UNWIND_CHECK_LOCAL(0x6648u); /* 006644 */
+@ 129 130 1
++    c->lr = 0x6650u; CALL_LOG(c, 0xCB5E0u); mtx_push_ppc(c); UNWIND_CHECK_LOCAL(0x6650u); /* 00664C */
+@ 132 133 1
++    c->lr = 0x6658u; CALL_LOG(c, 0xCBAC4u); mtx_rotate_z_ppc(c); UNWIND_CHECK_LOCAL(0x6658u); /* 006654 */
+@ 135 136 1
++    c->lr = 0x6660u; CALL_LOG(c, 0xCB9C4u); mtx_rotate_x_ppc(c); UNWIND_CHECK_LOCAL(0x6660u); /* 00665C */
+@ 150 151 1
++    c->lr = 0x6694u; CALL_LOG(c, 0xCA688u); mtx_transform_to_ppc(c); UNWIND_CHECK_LOCAL(0x6694u); /* 006690 */
+@ 152 153 1
++    c->lr = 0x6698u; CALL_LOG(c, 0xCB614u); mtx_pop_ppc(c); UNWIND_CHECK_LOCAL(0x6698u); /* 006694 */

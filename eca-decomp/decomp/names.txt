@@ -1,0 +1,208 @@
+# Names for the game's functions (tools/names.py; docs/DECOMP.md, "Names").
+#   ADDR NAME[(PARAM, ...)]   # what it does
+# The program has no symbols: names are ours, from the docs, the hand-written functions and reading
+# the drafts. "likely" marks a guess from use. NAME is the decompiled C function (symbol d_ADDR),
+# NAME_ppc its PowerPC-convention entry (f_ADDR); both stay keyed by address in the binary.
+
+# ---- vectors, boot and the frame loop (docs/ANALYSIS.md)
+00000100 vec_reset                 # reset vector: r13, HID0, board id, PCI bridge, enters C with rfi
+00000500 vec_external_irq          # external interrupt vector (to 0xCD720)
+00000900 vec_decrementer           # decrementer exception vector (to 0xCD7F0)
+000D2FF4 c_entry                   # C entry: stack, small-data bases, init calls, then game_main
+000D3078 boot_set_stack            # stack pointer by board revision
+000D329C board_identify            # board revision from the PCI bridge's vendor ID (once; PVR at 0x80)
+000D7080 mmu_setup                 # segment registers and BATs by board revision
+000D2F28 mem_test_word             # writes 0x55555555 / 0xAAAAAAAA to a word and reads them back
+000764C8 game_main                 # hardware and game init, then frame_loop
+00076670 frame_loop                # mode checks, frame sync, per-frame systems, the mode's handler
+0002346C mode_status_check         # coin / attract / test handling each frame (likely)
+000B5538 frame_sync                # the game loop's frame sync: waits for the decrementer tick, then vblank
+000B5508 frame_sync_vblank         # waits for the vblank counter, then acknowledges
+000CDABC frame_tick_calibrate      # times the Real3D frame flag against vblank: the frame tick at 0x1E0034
+000C3C10 rng_next                  # random numbers (likely)
+000C3E80 led_update                # cabinet LEDs: a six-slot pattern into system register 0x1C
+000C3738 mode0_run                 # game mode 0 (0x1F036C; jump table at 0x767A8)
+0007E98C mode1_run                 # game mode 1
+00024698 mode2_run                 # game mode 2 (main enters with it)
+000AB960 test_mode_run             # game mode 3: test mode
+000029F8 mode5_run                 # game mode 5
+00054198 mode6_run                 # game mode 6
+
+# ---- tasks and objects
+000D79D4 task_scheduler            # runs a task list until it finishes, around setjmp; schedulers nest
+000D76C0 task_create
+000DC164 obj_list_run              # calls each entry's handler with its argument (the per-frame object work)
+000DB9F8 ctx_save                  # setjmp: r1, LR, XER, CTR, CR, r16-r31, f12-f19; returns 0
+000DBA88 ctx_restore               # longjmp to a ctx_save buffer with a value
+000D7548 kernel_panic              # report, then blink the code on the board LED forever
+000D5E70 board_check               # compares the Real3D ASICs' JTAG IDs and more with the arcade board's
+00001990 task_lists_run            # runs the six per-frame task lists, then frame counters
+000BB334 obj_queue_push            # appends {value, obj+48} to an object's 7-entry queue (full: fatal)
+
+# ---- interrupts, timers, devices (kernel)
+000CD8C0 frame_tick_irq            # the frame tick: reloads DEC, runs the tick routines and the callback
+000CD6D0 irq_restore               # interrupts back on with the saved mask (pair of irq_off)
+000CD708 irq_off                   # interrupts off (clears MSR[EE]); returns the MSR
+000CDBEC inputs_poll               # reads the input board banks
+000CDA30 r3d_read_status           # reads nine Real3D status registers into 0x1E0600 and splits flag bits
+000CD014 clock_carry               # carries between two clock / date fields
+000C4B20 jtag_clock                # one JTAG clock: TDI, TMS, TRST in system register 0x0C
+000D35B8 rom_bank_select(bank)     # selects the banked-CROM page (0xFE100008), returns the previous one
+000D340C pci_config_read           # PCI configuration register read (kernel register convention)
+000D34C4 pci_config_write
+000D239C serial_queue_word         # queues a word for the serial port (sound board MIDI)
+000D23F0 serial_tx_irq             # serial transmitter interrupt: the next queued byte
+000D2FE0 stub_return_arg           # a bare blr
+000D21E8 irq_acknowledge           # acknowledges the interrupt controller (from the external interrupt; likely)
+000D3EC8 battery_warning           # prints BATTERY VOLTAGE IS LESS THAN 2.6
+
+# ---- Real3D: scene, DMA, nodes (docs/R3D_API.md)
+000CEB5C r3d_scene_begin           # flips the ping-pong flag, node pointer = 0x1C0010
+000CEC40 r3d_scene_end             # finishes lists and viewports, queues DMA of the changed ranges, frame trigger
+000D00E8 r3d_draw_object(obj)      # writes a culling node for object r3 with the current matrix
+000D0384 r3d_matrix_upload         # writes the current matrix into the Real3D matrix table
+000CFF18 r3d_add_node              # adds object r3's node to the current list without a matrix
+000CFF28 r3d_list_append           # appends a node to the current list
+000CFC20 r3d_emit_node             # emits the current node, rebuilding its dirty parts
+000CF348 r3d_build_viewport        # the current node's viewport words
+000CFB68 r3d_set_light_dir         # a node's light direction from the sun vector and the view matrix
+000CAE10 r3d_set_next_alpha        # the next node's alpha (likely)
+000CAE50 r3d_set_next_flag         # a flag on the next node
+000CA9C8 r3d_set_camera            # the camera from the current matrix
+000CE2AC r3d_dma_setup             # finds the Real3D DMA device on the PCI bus and enables it
+000CE4FC r3d_reg_read              # reads a Real3D register (waits for the DMA device once set up)
+000CE6C8 r3d_dma_advance           # advances the queue of 12-byte DMA descriptors
+000CCC08 r3d_dma_frame             # per frame: drives the Real3D DMA ring
+000CFB04 r3d_view_matrix_upload    # uploads the view matrix (0x1E03D8) as the next matrix, keeps its inverse at 0x1E0408
+000CC994 r3d_dma_poll              # per frame: the DMA ring (r3d_dma_frame) or the start-up count
+000CE544 r3d_dma_start             # programs a Real3D DMA transfer (registers at 0xC2000000)
+
+# ---- TileGen (2D layers)
+000CAEB0 tile_address              # TileGen address of column x, row y in a layer (result in r11)
+000CAF50 tile_write                # writes one tile entry (x, y, flags, value)
+000D07B4 tilemap_clear(map)        # fills a 0x800-word tile map with blank cells (0x20002000)
+000D0CB8 tilemap_copy              # copies tile map n to the TileGen (assembly convention)
+000D10D8 tile_queue_run            # runs the queued tile updates (each entry's handler)
+000D1238 tilemap_draw_string       # draws a string into a tile map
+000D12C8 text_format_dispatch      # text formatting: dispatch on a conversion code
+000D1858 text_sprintf              # formats a string, sprintf-style
+000D1030 text_printf               # the printf-style formatter (likely)
+00098D94 tile_upload_reset         # resets the tile-upload state
+000992A4 tile_queue_put            # queues a tile update {handler, tile address, n, attribute}
+000993BC tile_queue_put_d0e70      # queues a tile update {0xD0E70, tile address, a, b}
+000996D4 tile_queue_put_99444      # queues a tile update {0x99444, tile address, a} with four bytes
+0009A148 tile_queue_put_colour     # queues {0x9AAE0, tile address, colour}
+0009A1D8 tile_queue_put_colour2    # queues {0x9AB14, tile address, colour, value}
+0009A278 tile_queue_put_colour3    # queues {0x9AB58, tile address, colour, value}
+0009A54C tileset_upload_one        # uploads one tile set (bank 4 or 7)
+0009A648 tileset_upload_list       # uploads a list of tile sets
+0009A80C tileset_upload            # uploads tile set n to the TileGen from tile t
+0009A948 copy_queue_push           # queues a ROM-to-device copy {source, destination, count, bank}
+0009AA1C copy_queue_run            # copies queued entries within a time budget (each vblank)
+
+# ---- matrix library: the current matrix in f20-f31, a stack at r15 (docs/R3D_API.md)
+000CB5E0 mtx_push
+000CB614 mtx_pop
+000CB64C mtx_load                  # from r3
+000CB6A8 mtx_store                 # to r3
+000CB680 mtx_load_rot              # 3x3 rotation from r3
+000CB710 mtx_identity
+000CBC0C mtx_set_translation       # (f1, f2, f3)
+000CBBE4 mtx_translate             # by (f1, f2, f3) in local space
+000C9F98 mtx_translate_x           # along local X by f1
+000C9FC0 mtx_translate_y
+000C9FE8 mtx_translate_z
+000CA798 mtx_set_row3              # f29..f31 = f1..f3
+000CBBBC mtx_scale                 # (f1, f2, f3)
+000CB9C4 mtx_rotate_x              # by a 16-bit angle in r3
+000CBA44 mtx_rotate_y
+000CBAC4 mtx_rotate_z
+000CA030 mtx_rotate_x_w            # wrappers of the three rotations
+000CA074 mtx_rotate_y_w
+000CA0B8 mtx_rotate_z_w
+000CBB28 mtx_rotate_axis           # about the axis (f1, f2, f3)
+000CA668 mtx_rotate_axis_w
+000CB794 mtx_mul                   # by the matrix at r3
+000CB75C mtx_mul_rot               # by the 3x3 at r3
+000CB8D4 mtx_invert
+000CBC40 mtx_transform             # point (f1-f3) -> f1-f3
+000CA688 mtx_transform_to          # point -> floats at r3, r4, r5
+000CBC74 mtx_rotate_vec            # vector (no translation) -> f1-f3
+000CA7E8 mtx_rotate_vec_to         # vector -> floats at r3, r4, r5
+0007FA70 mtx_transform_store       # transforms (x, y, z) and stores the three floats at r3
+0007FA8C mtx_rotate_vec_store
+0007FAA8 mtx_rotate_vec_store2
+
+# ---- math
+000CBCF4 sin16                     # sine of a 16-bit angle -> f1
+000CBCEC cos16
+000CBD28 sin_cos16                 # f1 = sin, f2 = cos
+000CC078 atan2_16                  # atan2(f1, f2) as a 16-bit angle
+000CBFB0 atan16
+000CBF10 float_to_int_table        # f1 to an integer through a piecewise-linear ROM table
+000CC384 sqrt_keep                 # sqrt, keeping f5-f11 for assembly callers
+000CC3EC sqrt_f                    # sqrt (native replacement)
+000CC438 inv_sqrt                  # 1/sqrt, keeping f5-f11 for assembly callers
+000CC4A0 inv_sqrt_full             # 1/sqrt with the special cases (zero, denormal, NaN, negative)
+000CC520 inv_sqrt_newton           # 1/sqrt by three Newton-Raphson steps
+000CC5B0 vec2_rotate               # (f1, f2) rotated by the angle in r3 -> f1, f2
+000CA4D4 vec2_rotate_to            # (f1, f2) rotated, stored through r3, r4
+000CA204 vec_dot                   # (f1-f3) . (f4-f6)
+000CA250 vec_cross                 # -> floats at r3, r4, r5
+000CA290 vec_normalize             # (f1-f3) -> r3, r4, r5
+000CA424 vec_length2d
+000CA45C vec_length
+000CA384 vec_distance2d
+000CA3CC vec_distance              # between (f1-f3) and (f4-f6)
+000CB494 mem_copy(dst, src, bytes)
+00024750 vec_to_angles(pitch, yaw, x, y, z)   # yaw = atan2(z, x), pitch from the horizontal length and y
+0002A750 bit_number(mask)          # 1 + the index of the set bit among the low 19, 0 if none
+0002CDF0 vec_hook                  # empty in the arcade build; called with vectors (a debug check compiled out, likely)
+
+# ---- game: drawing, collision, objects
+00016788 model_draw_animated       # an animated model: object handler that writes Real3D nodes itself
+0008D6EC mesh_tri_normals          # per triangle of a deformed mesh: the face normal, packed into three words
+0008C98C tri_cross(x, y, z, a, b, c)   # cross product of the edges (b - a) x (c - b) -> *x, *y, *z
+0008D910 points_update             # updates a list of transformed points (88-byte entries)
+000DAFC4 collision_test            # walks a table of boxes and triangles (in ROM) for a hit
+0002D318 collision_mesh_hit        # the nearest hit of segment A -> B on a collision mesh
+000B2B18 point_in_quad             # is a point inside a quad, tested in one projection plane
+000B66A0 ease_step                 # one step of an eased value {cur, target, total, frame, mode}
+000B6448 eased_update(v)           # a value's new target (from a getter, or a pointer), then ease_step
+000C2748 obj_turn_toward           # turns an object's yaw (+100) a tenth of the way toward a direction
+000C351C view_pos_get(out)         # copies the position at +0x110 of the object at *0x1F0570 (likely the camera)
+000C357C dist_to_view(pos)         # distance from pos to view_pos_get's point
+000B7DA8 anim_seek_key             # advances an animation to the key covering its time (likely)
+0007EB34 car_state_save            # copies the player car's state into the history buffers (likely)
+000298C0 obj_part_pick             # picks one of four slots of an object's part list
+0006C7A0 care_timer_task           # the care timer: a task callback
+0006E5E0 counter_step3             # steps the counter at 0x1F0330 through 0, 1, 2
+00074E30 table8_load               # entry i of the table at 0x3AEAF4: eight floats in f1-f8
+00074F0C table8_store              # stores table8_load's eight results through pointers
+00079F34 vehicle_move_task         # a vehicle-move task
+000B79A4 vehicle_move_register     # registers vehicle_move_task for an object
+0006F778 grid_lookup               # looks up a grid cell in a ROM table (header read once)
+
+# ---- global data at fixed addresses (DATA ADDR NAME: replaces the address in RD*/WR* accessors)
+DATA 001F036C GAME_MODE            # 0-6 (frame_loop's jump table): 5 attract, 6 in a game
+DATA 001F0208 STAGE                # stage 0-3
+DATA 001F0214 PLAYER_NUM           # the player number; car = *(0x2A328C + 4 * player)
+DATA 001F0378 FRAME_COUNT          # counted up once a frame by frame_loop
+DATA 001F0368 PLAYER_POS_TASK      # the PlayerPosTask (course line tracer): +0x28 node, +0x3C course header
+DATA 001F0470 FRAME_DROPPED        # set by frame_sync after a dropped frame (the texture streamer skips one)
+DATA 001F0330 COUNTER3             # 0, 1, 2 (counter_step3)
+DATA 001F03F0 TRANSMISSION         # 1 = automatic
+DATA 001F0570 VIEW_OBJ             # the object view_pos_get reads (likely the camera)
+DATA 002AD140 HEALTH               # remaining time, in frames
+DATA 002AD0E8 DRIVE_STATE          # 6 while a stage is driven
+DATA 001E0034 FRAME_TICK           # the decrementer reload each vblank (frame_tick_calibrate)
+DATA 001E0038 VBLANK_FLAG          # changed by the vblank interrupt (frame_sync_vblank waits on it)
+DATA 001E0061 ROM_BANK_STATE       # bit 7 bank lock, bits 4-6 window size, low nibble the bank
+DATA 001E0040 TILE_UPLOAD_PTR      # the tile-upload pointer (tile_upload_reset)
+DATA 001E0044 TILE_SET_TABLE
+DATA 001E0050 TILE_QUEUE_PTR       # the tile-update queue's write pointer
+DATA 001E0064 SERIAL_QUEUE_STATE   # count (bits 0-7), read and write offsets over the ring at 0x1E0190
+DATA 001E0074 COPY_QUEUE_COUNT     # copy_queue entries waiting
+DATA 001E007C COPY_QUEUE_READ      # the read offset in the ring at 0x2B03BC (16 bytes an entry)
+DATA 001E0080 COPY_QUEUE_BUDGET    # time-base ticks copy_queue_run may spend
+DATA 001E00A8 R3D_DMA_FLAGS        # bit 0: the DMA ring is on

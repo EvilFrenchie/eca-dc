@@ -1,0 +1,37 @@
+# Host (macOS/Linux) runner of the recompiled and decompiled game: the reference the frame tests use.
+#   .venv/bin/python tools/ppc2c.py && make -f host/Makefile.host -j10 && build/eca-host gamedata
+# Run from the repository root. Variables:
+#   EXTRA=<flags>        more compiler flags (-DDECOMP_SWITCH, -DMATHLIB_FAST -I<kos-ports>/include, ...)
+#   EXT_SRCS=<files>     a port's extensions linked in (host_ext_frame / host_ext_exit: host/host_main.c)
+#   EXT_CFLAGS=<flags>   their include paths
+#   OUT=<file>           the runner (default build/eca-host)
+#   OBJ=<dir>            its objects (default build/host-obj; another for a runner with extensions)
+GEN := build/gen
+SRCS := $(wildcard $(GEN)/ppc_[0-9]*.c) $(GEN)/ppc_table.c $(GEN)/ppc_hot.c $(wildcard $(GEN)/decomp_*.c) $(wildcard $(GEN)/ppc_switch.c) runtime/rt.c runtime/mathlib.c runtime/hw_inputs.c runtime/hw_crypto.c runtime/hw_jtag.c runtime/hw_real3d.c runtime/tilegen.c host/host_main.c
+OBJ ?= build/host-obj
+OBJS := $(patsubst %.c,$(OBJ)/%.o,$(SRCS))
+EXT_SRCS ?=
+EXT_OBJS := $(patsubst %.c,$(OBJ)/ext/%.o,$(notdir $(EXT_SRCS)))
+EXT_DEF := $(if $(strip $(EXT_SRCS)),-DECA_HOST_EXT)
+OUT ?= build/eca-host
+CFLAGS := -O1 -g $(EXTRA) -Iruntime -I$(GEN) -Wno-unused-label -Wno-unused-variable -Wno-parentheses-equality -fwrapv
+HDRS := runtime/cpu.h runtime/rt.h runtime/hw.h runtime/platform.h
+
+.DEFAULT_GOAL := $(OUT)
+# rebuild everything when the flags change
+FLAGSTAMP := $(OBJ)/flags-$(shell echo '$(CFLAGS) $(EXT_DEF)' | shasum | cut -c1-12)
+$(FLAGSTAMP):
+	@mkdir -p $(OBJ) && rm -f $(OBJ)/flags-* && touch $@
+
+$(OUT): $(OBJS) $(EXT_OBJS)
+	clang -o $@ $(OBJS) $(EXT_OBJS) -lm
+
+$(OBJ)/host/host_main.o: CFLAGS += $(EXT_DEF)
+$(OBJ)/%.o: %.c $(HDRS) $(FLAGSTAMP)
+	@mkdir -p $(dir $@)
+	clang $(CFLAGS) -c $< -o $@
+
+vpath %.c $(sort $(dir $(EXT_SRCS)))
+$(OBJ)/ext/%.o: %.c $(HDRS) $(FLAGSTAMP)
+	@mkdir -p $(dir $@)
+	clang $(CFLAGS) $(EXT_CFLAGS) -c $< -o $@

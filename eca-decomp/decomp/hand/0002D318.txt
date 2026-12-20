@@ -1,0 +1,9 @@
+SIG undefined4 r3:4
+PARAM 0 param_1 undefined4 4 r3:4
+PARAM 1 param_2 undefined4 4 r4:4
+PARAM 2 param_3 double 8 f1:8
+PARAM 3 param_4 double 8 f2:8
+PARAM 4 param_5 double 8 f3:8
+PARAM 5 param_6 double 8 f4:8
+PARAM 6 param_7 double 8 f5:8
+PARAM 7 param_8 double 8 f6:8

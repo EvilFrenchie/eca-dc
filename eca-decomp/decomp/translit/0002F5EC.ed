@@ -1,0 +1,14 @@
+sha256 99e3c47fa45942d19137d2c9465c93bf483855ca1d251c9452087b54430b13b5
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0x2F5EC (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (identifier UNK_c0010113); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */
+@ 4 5 2
++/* callers read r3: as the machine code leaves it */
++uint32_t d_0002F5EC(void)
+@ 18 20 3
++    { if (c->lr != lr0_) lr_jump(c); return c->r[3]; } /* 02F610 */
++    return c->r[3];
++    return c->r[3];
+@ 25 26 1
++    c->r[3] = d_0002F5EC();

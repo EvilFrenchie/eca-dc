@@ -1,0 +1,4 @@
+SIG byte r3:1
+PARAM 0 param_1 uint 4 r3:4
+GLOBAL DAT_001e0061 001E0061 1 byte
+GLOBAL DAT_fe100008 FE100008 1 undefined

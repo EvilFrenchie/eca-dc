@@ -1,0 +1,20 @@
+sha256 806aa161099709ce540597c6fb369b1bf67831bcb5cf6ece2762130b51e7d40a
+@ 0 2 10
++/* hand-written (transliteration of the machine code): 0xCCC08 (kernel, per frame) drives the
++   Real3D DMA. With the ring enabled (0x1E00A8 bit 0) it counts the frame in the byte at 0x1E010C,
++   advances the 32-bit counter split over two device words (the window 0xFE0C0000 + 2 * offset,
++   offsets 0x70010000 - 0xF70 / - 0xF60, read and written byte-reversed: lwbrx / stwbrx), reads the
++   device's progress, and while blocks are pending (0x1E0104 / 0x1E0108 / 0x1E0109) submits them
++   through 0xCD014, updating the queue bytes at 0x1E0100 .. 0x1E010B. Kernel assembly: r16-r22 hold
++   the queue state across the calls (saved in two 16-byte frames), CR0 drives the paths. Ghidra drew
++   each lwbrx as four byte reads, and four byte reads of a device register are not one word read
++   (the hand-edited draft differed in play by frame 6000), so this keeps the machine code's accesses
++   one for one. */
+@ 4 5 1
++void r3d_dma_frame(void)
+@ 76 77 1
++    c->lr = 0xCCD10u; CALL_LOG(c, 0xCD014u); clock_carry_ppc(c); UNWIND_CHECK_LOCAL(0xCCD10u); /* 0CCD0C */
+@ 203 204 1
++    c->lr = 0xCCEE0u; CALL_LOG(c, 0xCD014u); clock_carry_ppc(c); UNWIND_CHECK_LOCAL(0xCCEE0u); /* 0CCEDC */
+@ 305 306 1
++    r3d_dma_frame();

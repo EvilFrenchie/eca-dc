@@ -1,0 +1,4 @@
+SIG void <VOID>
+PARAM 0 param_1 int 4 r3:4
+PARAM 1 param_2 uint 4 r4:4
+PARAM 2 param_3 uint_* 4 r11:4

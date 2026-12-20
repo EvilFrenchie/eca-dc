@@ -1,0 +1,6 @@
+SIG void <VOID>
+PARAM 0 param_1 float_* 4 r3:4
+PARAM 1 param_2 float_* 4 r4:4
+PARAM 2 param_3 undefined4 4 r5:4
+PARAM 3 param_4 double 8 f1:8
+PARAM 4 param_5 double 8 f2:8

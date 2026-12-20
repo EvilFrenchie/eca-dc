@@ -1,0 +1,35 @@
+sha256 696885c32d4e188ec04b499b3259e931f2c0faacaa6b642bf668e1c959210b14
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0xF710C (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (unrecovered control flow); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */
+@ 12 13 1
++    c->lr = 0x1DBCu; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x1DBCu); /* 001DB8 */
+@ 16 17 1
++    c->lr = 0x1DC8u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x1DC8u); /* 001DC4 */
+@ 20 21 1
++    c->lr = 0x1DD4u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x1DD4u); /* 001DD0 */
+@ 149 150 1
++    c->lr = 0x47C0u; CALL_LOG(c, 0xCB614u); mtx_pop_ppc(c); UNWIND_CHECK_LOCAL(0x47C0u); /* 0047BC */
+@ 171 172 1
++    c->lr = 0x6648u; CALL_LOG(c, 0xC3C10u); rng_next_ppc(c); UNWIND_CHECK_LOCAL(0x6648u); /* 006644 */
+@ 174 175 1
++    c->lr = 0x6650u; CALL_LOG(c, 0xCB5E0u); mtx_push_ppc(c); UNWIND_CHECK_LOCAL(0x6650u); /* 00664C */
+@ 177 178 1
++    c->lr = 0x6658u; CALL_LOG(c, 0xCBAC4u); mtx_rotate_z_ppc(c); UNWIND_CHECK_LOCAL(0x6658u); /* 006654 */
+@ 180 181 1
++    c->lr = 0x6660u; CALL_LOG(c, 0xCB9C4u); mtx_rotate_x_ppc(c); UNWIND_CHECK_LOCAL(0x6660u); /* 00665C */
+@ 195 196 1
++    c->lr = 0x6694u; CALL_LOG(c, 0xCA688u); mtx_transform_to_ppc(c); UNWIND_CHECK_LOCAL(0x6694u); /* 006690 */
+@ 197 198 1
++    c->lr = 0x6698u; CALL_LOG(c, 0xCB614u); mtx_pop_ppc(c); UNWIND_CHECK_LOCAL(0x6698u); /* 006694 */
+@ 207 208 1
++    c->lr = 0x7EB8u; CALL_LOG(c, 0xCB5E0u); mtx_push_ppc(c); UNWIND_CHECK_LOCAL(0x7EB8u); /* 007EB4 */
+@ 213 214 1
++    c->lr = 0x7ECCu; CALL_LOG(c, 0xCBBE4u); mtx_translate_ppc(c); UNWIND_CHECK_LOCAL(0x7ECCu); /* 007EC8 */
+@ 221 222 1
++    c->lr = 0x7EE8u; CALL_LOG(c, 0xCBA44u); mtx_rotate_y_ppc(c); UNWIND_CHECK_LOCAL(0x7EE8u); /* 007EE4 */
+@ 228 229 1
++    c->lr = 0x7EFCu; CALL_LOG(c, 0xCB614u); mtx_pop_ppc(c); UNWIND_CHECK_LOCAL(0x7EFCu); /* 007EF8 */
+@ 236 237 1
++    c->lr = 0x7F3Cu; CALL_LOG(c, 0xCB614u); mtx_pop_ppc(c); UNWIND_CHECK_LOCAL(0x7F3Cu); /* 007F38 */

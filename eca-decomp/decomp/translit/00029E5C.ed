@@ -1,0 +1,19 @@
+sha256 a84e57972c8518e28752b6e6eb0d9bda9a4f5a24f9b10d898f2183c3f774259e
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0x29E5C (game) TODO-READABLE. Kept at register level because Ghidra named several of its
++   float constants after a bogus table entry inside arithmetic (f_000F6FF4), and a draft with those
++   resolved still differed in the frames. */
+@ 197 198 1
++    c->lr = 0x2A0FCu; CALL_LOG(c, 0xCB5E0u); mtx_push_ppc(c); UNWIND_CHECK_LOCAL(0x2A0FCu); /* 02A0F8 */
+@ 199 200 1
++    c->lr = 0x2A100u; CALL_LOG(c, 0xCB710u); mtx_identity_ppc(c); UNWIND_CHECK_LOCAL(0x2A100u); /* 02A0FC */
+@ 202 203 1
++    c->lr = 0x2A108u; CALL_LOG(c, 0xCB9C4u); mtx_rotate_x_ppc(c); UNWIND_CHECK_LOCAL(0x2A108u); /* 02A104 */
+@ 205 206 1
++    c->lr = 0x2A110u; CALL_LOG(c, 0xCBAC4u); mtx_rotate_z_ppc(c); UNWIND_CHECK_LOCAL(0x2A110u); /* 02A10C */
+@ 219 220 1
++    c->lr = 0x2A144u; CALL_LOG(c, 0xCA688u); mtx_transform_to_ppc(c); UNWIND_CHECK_LOCAL(0x2A144u); /* 02A140 */
+@ 221 222 1
++    c->lr = 0x2A148u; CALL_LOG(c, 0xCB614u); mtx_pop_ppc(c); UNWIND_CHECK_LOCAL(0x2A148u); /* 02A144 */
+@ 229 230 1
++    c->lr = 0x2A164u; CALL_LOG(c, 0xCC078u); atan2_16_ppc(c); UNWIND_CHECK_LOCAL(0x2A164u); /* 02A160 */

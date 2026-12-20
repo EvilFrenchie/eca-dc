@@ -1,0 +1,16 @@
+# Function entries tools/ppc2c.py's mapper misses: code other functions reach by jumps that Ghidra's
+# drafts show as calls (FUN_ targets the converter could not call). One hex address per line.
+000764C8
+000CC6A8
+000D2024
+000D2120
+000D2FE4
+000D36A8
+000D36CC
+000D3E4C
+000D52FC
+000C75E8
+000CE544
+000CE628
+0002C018
+000F8048

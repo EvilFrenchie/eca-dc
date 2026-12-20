@@ -1,0 +1,15 @@
+# Never commit game data: everything extracted from the user's own copy lives here
+# (gamedata may be a directory or a link; eca-decomp/gamedata is a link to it: make setup)
+gamedata
+extracted/
+*.par
+*.bin
+*.rom
+*.cdi
+*.elf
+build/
+__pycache__/
+.venv
+dc/viewer/disc/
+dc/viewer/flycast.log
+*.o

@@ -1,0 +1,19 @@
+sha256 ab2c954415a31f509d57e68dd405fa9c396d7ca70497e8f3a3c341aec5dd78f9
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0xF5490 (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (unrecovered control flow); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */
+@ 13 14 1
++    c->lr = 0x19A8u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19A8u); /* 0019A4 */
+@ 17 18 1
++    c->lr = 0x19B4u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19B4u); /* 0019B0 */
+@ 21 22 1
++    c->lr = 0x19C0u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19C0u); /* 0019BC */
+@ 25 26 1
++    c->lr = 0x19CCu; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19CCu); /* 0019C8 */
+@ 29 30 1
++    c->lr = 0x19D8u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19D8u); /* 0019D4 */
+@ 33 34 1
++    c->lr = 0x19E4u; CALL_LOG(c, 0xD79D4u); task_scheduler_ppc(c); UNWIND_CHECK_LOCAL(0x19E4u); /* 0019E0 */
+@ 76 77 1
++    c->lr = 0x47C0u; CALL_LOG(c, 0xCB614u); mtx_pop_ppc(c); UNWIND_CHECK_LOCAL(0x47C0u); /* 0047BC */

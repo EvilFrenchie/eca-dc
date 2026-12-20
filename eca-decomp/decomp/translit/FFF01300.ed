@@ -1,0 +1,5 @@
+sha256 4c884a2e403b978bf56a64cce296e68fb52e14c44bf80dd5b30ab3cab1643597
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0xFFF01300 (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (unrecovered control flow); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */

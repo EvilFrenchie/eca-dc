@@ -1,0 +1,5 @@
+sha256 5ab774c95da839bb1c1ad0d881726e660a5e45d3d361e519489e70cdc86a5ef6
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0xFFF017F0 (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (no single access width for Ramf8fff004); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */

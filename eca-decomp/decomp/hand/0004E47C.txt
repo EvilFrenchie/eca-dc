@@ -1,0 +1,11 @@
+SIG undefined4 r3:4
+GLOBAL DAT_00115e94 00115E94 4 undefined4
+GLOBAL DAT_001f01c8 001F01C8 4 int
+GLOBAL DAT_00115e98 00115E98 4 undefined4
+GLOBAL DAT_00116550 00116550 1 undefined
+LOCAL local_30 -48 4 undefined4
+LOCAL local_28 -40 4 undefined4
+LOCAL local_24 -36 4 undefined4
+LOCAL local_20 -32 4 undefined4
+LOCAL local_38 -56 4 undefined4
+LOCAL local_34 -52 4 undefined4

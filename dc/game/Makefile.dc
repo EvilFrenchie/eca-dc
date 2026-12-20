@@ -1,0 +1,89 @@
+# Dreamcast build of the recompiled and decompiled game (KOS). Generated code: -Os (size); runtime: -O2.
+# The game code, the shared runtime and the generated C come from the eca-decomp submodule (DECOMP);
+# make gen (the top Makefile) fills $(DECOMP)/build/gen first.
+#   source /opt/toolchains/dc/kos/environ.sh
+#   make -f dc/game/Makefile.dc -j10 && make -f dc/game/Makefile.dc cdi
+DECOMP ?= eca-decomp
+GEN := $(DECOMP)/build/gen
+RT := $(DECOMP)/runtime
+GENSRC := $(wildcard $(GEN)/ppc_[0-9]*.c) $(GEN)/ppc_table.c $(GEN)/ppc_hot.c $(wildcard $(GEN)/decomp_*.c)
+RTSRC := $(RT)/rt.c $(RT)/mathlib.c $(RT)/hw_inputs.c $(RT)/hw_crypto.c $(RT)/hw_jtag.c $(RT)/hw_real3d.c $(RT)/tilegen.c dc/game/render.c dc/game/dc_main.c dc/game/sound.c
+GENOBJ := $(patsubst %.c,build/dc-obj/%.o,$(GENSRC))
+RTOBJ := $(patsubst %.c,build/dc-obj/%.o,$(RTSRC))
+RTHDR := $(RT)/cpu.h $(RT)/rt.h $(RT)/hw.h $(RT)/platform.h
+GENOPT ?= -Os -ffp-contract=off   # -Os: 3.9 MB code, ~14 fps in Flycast; -O2: 6.0 MB, ~18 fps
+HOTDECOPT ?= -O2 -ffp-contract=off   # decomp_hot.c, the profiled hot functions (dc/game/hot.txt): ECA_BENCH
+                                     # 23.4 -> 21.2 ms per game frame for 108 KB more code (175 -> 284 KB;
+                                     # inline accessors too: 543 KB, no faster)
+DECOPT ?= -Os -ffp-contract=off   # decompiled C: size (-O2 made the image 5.30 MB, -Os 4.15 MB; the 1.16 MB
+                                  # went to the model cache: fewer models missing; game code ~5% slower)
+DEPS := -MMD -MP   # header and #include dependencies (decomp_*.c include build/decomp/c/*.c)
+# whole-program (link-time) optimisation, on by default (LTO= turns it off): GCC inlines and
+# specialises across files (native routines, bridges, small decompiled functions into their
+# callers); each file keeps its own -Os / -O2 choice per function. Stage 1: game 19.0 -> 18.1 ms a
+# step, strict Flycast 16.1 -> 14.4; 57 KB less code (docs/PERFORMANCE.md)
+LTO ?= -flto=auto
+# draw-only object handlers skipped on steps whose frame will not be drawn (docs/PERFORMANCE.md); SKIPDRAW= turns it off
+SKIPDRAW ?= -DECA_SKIP_DRAW
+# fast tier: natives that trade the last bits of exactness for speed (sh4zam), checked by long runs
+# rather than the frame tests (docs/PERFORMANCE.md); FASTTIER= turns it off
+FASTTIER ?= -DECA_FAST_PROJ -DECA_FAST_MESH
+# evicted pack models kept in sound RAM (render.c mv_save); MVICTIM= turns it off
+MVICTIM ?= -DECA_MVICTIM
+# the shared runtime's platform options ($(RT)/platform.h): the frame tick right after vblank
+# (FRAMETICK=<n> to try others), sh4zam math (MATHLIB= for the exact math), frame-sync waits paced
+# here, no environment
+FRAMETICK ?= 1
+MATHLIB ?= -DMATHLIB_FAST
+PLATFORM := -DECA_POLL_TIMER -DECA_PACED_WAITS -DECA_FRAME_TICK=$(FRAMETICK) $(MATHLIB) -DECA_NO_ENV
+DEFS := -DNDEBUG -DECA_PAGED -DECA_FLOAT_FPR -DECA_STREAM_WHEN_LATE -DECA_SKIP_DELAYS $(SKIPDRAW) $(FASTTIER) $(MVICTIM) $(PLATFORM) -fwrapv $(EXTRA) -Idc/game -I$(RT) -I$(GEN) -Ibuild -w   # -Ibuild: build/play_script.h (ECA_INPUT_SCRIPT)
+
+build/eca-dc.elf: $(GENOBJ) $(RTOBJ)
+	kos-cc $(LTO) $(LINKEXTRA) -o $@ $^ -lsh4zam -lm
+
+-include $(GENOBJ:.o=.d)
+
+build/dc-obj/$(GEN)/%.o: $(GEN)/%.c $(RT)/cpu.h
+	@mkdir -p $(dir $@)
+	kos-cc $(GENOPT) $(LTO) $(DEFS) $(DEPS) -c $< -o $@
+
+build/dc-obj/$(GEN)/decomp_%.o: $(GEN)/decomp_%.c $(RT)/cpu.h $(RT)/decomp_rt.h
+	@mkdir -p $(dir $@)
+	kos-cc $(DECOPT) $(LTO) $(DEFS) $(DEPS) -c $< -o $@
+
+build/dc-obj/$(GEN)/decomp_hot.o: $(GEN)/decomp_hot.c $(RT)/cpu.h $(RT)/decomp_rt.h
+	@mkdir -p $(dir $@)
+	kos-cc $(HOTDECOPT) $(LTO) -DECA_FRAME_PTR $(DEFS) $(DEPS) -c $< -o $@
+
+build/dc-obj/$(GEN)/ppc_hot.o: $(GEN)/ppc_hot.c $(RT)/cpu.h
+	@mkdir -p $(dir $@)
+	kos-cc -O2 $(LTO) $(DEFS) -c $< -o $@
+
+build/dc-obj/$(RT)/%.o: $(RT)/%.c $(RTHDR)
+	@mkdir -p $(dir $@)
+	kos-cc -O2 $(LTO) $(EXTRAOPT) $(DEFS) -c $< -o $@
+
+build/dc-obj/dc/game/%.o: dc/game/%.c $(RTHDR)
+	@mkdir -p $(dir $@)
+	kos-cc -O2 $(LTO) $(EXTRAOPT) $(DEFS) -c $< -o $@
+
+# the runtime's matrix routines and copies: no loop-to-memcpy rewriting (it put newlib library
+# calls into hle_mmul3 / hle_mrot_axis; rt.c calls memcpy itself where it wants one)
+build/dc-obj/$(RT)/mathlib.o build/dc-obj/$(RT)/rt.o: EXTRAOPT := -fno-tree-loop-distribute-patterns
+
+# the renderer: no errno from libm (sqrtf inline), no game state touched
+build/dc-obj/dc/game/render.o: dc/game/render.c dc/game/modelconv.h $(RTHDR)
+	@mkdir -p $(dir $@)
+	kos-cc -O2 -fno-math-errno $(LTO) $(DEFS) -c $< -o $@
+
+# disc: data/ holds the game's ROM images (from the player's own files; never committed)
+cdi: build/eca-dc.elf
+	@mkdir -p build/disc/data
+	@[ -e build/disc/data/crom.bin ] || cp gamedata/crom.bin build/disc/data/crom.bin
+	@[ -e build/disc/data/bcrom.bin ] || cp gamedata/banked_crom.bin build/disc/data/bcrom.bin
+	@[ -e build/disc/data/vrom.bin ] || cp gamedata/vrom.bin build/disc/data/vrom.bin
+	@[ -e build/disc/data/eca.texpack ] || ! [ -e build/eca.texpack ] || cp build/eca.texpack build/disc/data/eca.texpack
+	@[ -e build/disc/data/eca.sndpack ] || echo "no build/disc/data/eca.sndpack (python3 tools/sndpack.py): the disc will be silent"
+	mkdcdisc -a eca-dc -n "ECA" -d build/disc/data -e build/eca-dc.elf -o build/eca-dc.cdi -N --allow-overwrite
+
+.PHONY: cdi

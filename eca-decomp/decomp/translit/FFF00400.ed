@@ -1,0 +1,17 @@
+sha256 51bf1330ff61e315be61a180a6958aaefa0503f664b193adcb448808d252613e
+@ 0 2 3
++/* hand-written (transliteration of the machine code): 0xFFF00400 (never reached in attract, scripted play or a game to
++   the ending). The converter could not take its draft (unrecovered control flow); this is the machine code
++   statement for statement, the same as the recompiled build. TODO-READABLE. */
+@ 4 5 2
++/* callers read r3: as the machine code leaves it */
++uint32_t d_FFF00400(void)
+@ 74 76 2
++    unsupported(c, 0xFFF004FCu, 0x00000000u); f_FFF00500(c); return c->r[3]; /* FFF004FC */
++    return c->r[3];
+@ 79 80 1
++    default: return c->r[3];
+@ 81 81 1
++    return c->r[3];
+@ 86 87 1
++    c->r[3] = d_FFF00400();

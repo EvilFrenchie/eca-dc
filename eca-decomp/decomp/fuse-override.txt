@@ -1,0 +1,7 @@
+# ADDR CANDIDATES [REGEX]: see _fuse_overrides in tools/decomp2c.py
+# 0xA8328: the steering-force sums keep their products as vector temporaries on the stack
+# (local_d8.. and r1+216..224); the +-f19 site at 0xA902C/0xA9034 is one candidate, two fmadds
+000A8328 10 local_1[38][0-9] \* (fVar[34]|DAT_0013eedc)|DAT_0013eed4
+# 0xA4DAC: local_338[i] * fVar3 is computed once into local_208 and reused (not fused); p[0x904] -
+# local_238[1] * fVar2 is fmuls + fsubs (no fnmsubs in the function); 17 fused instructions for 16 sites
+000A4DAC 16 local_238\[1\] \* fVar2|local_338\[

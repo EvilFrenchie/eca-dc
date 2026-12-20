@@ -1,0 +1,5 @@
+SIG undefined4 r3:4
+PARAM 0 param_1 float_* 4 r3:4
+PARAM 1 param_2 double 8 f1:8
+PARAM 2 param_3 double 8 f2:8
+PARAM 3 param_4 double 8 f3:8
