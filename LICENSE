@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Exceptions:
-- tools/sndrender/ is licensed under the GNU General Public License, version 3
-  or later (tools/sndrender/COPYING), because it is built against Supermodel's
-  GPLv3 sound emulation.
-- eca-decomp/runtime/hw_crypto.c is derived from MAME's 315-5881 decryption and
-  keeps its BSD-3-Clause notice (in the file).
