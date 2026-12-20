@@ -169,7 +169,7 @@ void rt_midi_byte(uint8_t b)
     static int opened;
     if (!opened) { opened = 1; if (getenv("ECA_MIDI_LOG")) f = fopen(getenv("ECA_MIDI_LOG"), "wb"); }
     if (f) fputc(b, f);
-    static FILE *t;   /* ECA_MIDI_TXT: one line per byte, "<frame> <hex>" (tools/sndlog.py reads it) */
+    static FILE *t;   /* ECA_MIDI_TXT: one line per byte, "<frame> <hex>" */
     static int topened;
     if (!topened) { topened = 1; if (getenv("ECA_MIDI_TXT")) t = fopen(getenv("ECA_MIDI_TXT"), "w"); }
     if (t) { fprintf(t, "%u %02X\n", frames, b); if (frames % 64 == 0) fflush(t); }
@@ -400,7 +400,7 @@ void r3d_frame_trigger(void)
         dump_words(p, ".ram", (const uint32_t *)g_ram, 0x800000 / 4, 1);
         static uint32_t tmp[0x100000];
         for (uint32_t i = 0; i < 0x100000; i++) tmp[i] = r3d_word(0, i);
-        {   /* texture uploads so far (tools/texsheet.py rebuilds the sheet from these and the VROM) */
+        {   /* texture uploads so far (the sheet can be rebuilt from these and the VROM) */
             extern r3d_tex_upload_t g_tex_uploads[];
             char path[512];
             snprintf(path, sizeof path, "%s.texups", p);

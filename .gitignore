@@ -10,6 +10,4 @@ extracted/
 build/
 __pycache__/
 .venv
-dc/viewer/disc/
-dc/viewer/flycast.log
 *.o

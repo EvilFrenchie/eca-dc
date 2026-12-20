@@ -1,4 +1,4 @@
-# tools/sndrender: the Model 3 sound board offline (docs/SOUND.md): Supermodel's SCSP and 68000 core
+# tools/sndrender: the Model 3 sound board offline: Supermodel's SCSP and 68000 core
 # (Musashi) and the few support files they need, compiled here straight from a Supermodel source
 # checkout (GPL v3; nothing of it is copied into this repository). Supermodel itself need not be
 # built: any C and C++17 compiler, on Linux or macOS.

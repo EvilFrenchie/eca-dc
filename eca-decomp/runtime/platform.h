@@ -1,7 +1,7 @@
 /* The platform interface: what a port (the Mac host runner in host/, the Dreamcast port in eca-dc)
  * supplies to the shared runtime, and the build options it chooses. The runtime (runtime/*.c), the
  * generated code (build/gen) and the hand-written functions (decomp/hand) use nothing else from the
- * platform. See docs/PLATFORM.md.
+ * platform.
  *
  * Build options (-D on the platform's compiler line; none is required):
  *   ECA_PAGED              guest RAM in 64 KB pages allocated on first write (16 MB machines)

@@ -2,11 +2,11 @@
  *
  * At each frame trigger the game has left a complete scene in culling RAM: a viewport chain from
  * culling address 0x800000, culling nodes with translations or matrix-table references, pointer
- * lists and LOD tables, and models in VROM (>= 0x100000) or polygon RAM. This walks it the way
- * eca-decomp/tools/r3drender.py does (Supermodel's New3D rules) and queues each model with its matrix.
+ * lists and LOD tables, and models in VROM (>= 0x100000) or polygon RAM. This walks it by
+ * Supermodel's New3D rules and queues each model with its matrix.
  * Models are converted once into PVR strips grouped by texture and kept in a RAM cache; the
  * queued draws are then sent list by list (opaque, punch-through, translucent) with one ftrv per
- * vertex, as in dc/viewer. Priority layers get separate 1/w ranges.
+ * vertex. Priority layers get separate 1/w ranges.
  */
 #include <kos.h>
 #include <dc/spu.h>
@@ -217,7 +217,7 @@ static void ld_request(uint32_t blk)
     g_ld_requests++;
     sem_signal(&ld_sem);
 }
-/* VROM blocks in first-use order (tools/assetorder.py): /cd/data/vrom_ordered.bin and .map */
+/* VROM blocks in first-use order: /cd/data/vrom_ordered.bin and .map */
 #define ORD_RA 16   /* blocks per read: 64 KB, the next ones the game will need */
 static file_t ord_file = -1;
 static uint16_t *ord_blk;          /* file position -> VROM block */
@@ -326,7 +326,7 @@ static const uint32_t *vrom_block(uint32_t blk)
     int i = vslot[blk] - 1;
     if (i >= 0) { vblk_last[i] = ++vclock; return vblk_data[i]; }
 #ifdef ECA_USELOG
-    {   /* first use of each VROM block, in order (tools/assetorder.py) */
+    {   /* first use of each VROM block, in order */
         static uint8_t seen[VBLK_TOTAL / 8];
         if (!(seen[blk >> 3] & (1 << (blk & 7)))) {
             seen[blk >> 3] |= (uint8_t)(1 << (blk & 7));
@@ -2133,7 +2133,7 @@ static void draw_model(uint32_t addr, const mat34 *mm, const vp_t *vp, uint32_t 
     d->nscale = (sc > 0 ? 1.0f / sc : 1.0f) / 127.0f;
 }
 
-/* ---- emission (as dc/viewer: direct rendering, ftrv) */
+/* ---- emission (direct rendering, ftrv) */
 static pvr_dr_state_t dr_state;
 typedef struct { float x, y, z, u, v; uint32_t argb; } vv_t;
 static matrix_t xm __attribute__((aligned(32)));
@@ -3196,7 +3196,7 @@ static int ta_lookup(uint32_t e, int fourbit)
 static int draw_tilegen_tiles(int above)
 {
     int layers[2], n;
-#ifndef ECA_TG_TILES   /* opt-in until the stall below is found (docs/PLAN-30FPS.md) */
+#ifndef ECA_TG_TILES   /* opt-in until the stall below is found */
     return 0;
 #endif
     if (!tg_atlas || (n = tilegen_simple_side(above, layers)) < 0) return 0;

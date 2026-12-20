@@ -1,0 +1,6 @@
+sha256 a06d04e652d2d8e7ecdda7ef8ec7c1bf54531bf8d5a4d6ae4510bc3a79031ee3
+@ 0 0 2
++/* hand-edited draft: 0x5A800 calls its command handlers with the object in r3 and the current
++   script entry still in r4 (the draft passed r3 only). */
+@ 12 13 1
++        iVar1 = (*(code *)(&PTR_f_0005AD14_0016c004)[iVar1])(param_1,piVar2);   /* hand: the entry in r4 */

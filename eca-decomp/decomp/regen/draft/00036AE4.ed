@@ -1,0 +1,25 @@
+sha256 1eaa90b9dc0d1eaaa9715ac4946e52e3d0120077c2410e42a73a3d130eafa8d0
+@ 0 0 3
++/* hand-edited draft: 0x36AE4 passes the script entry in r3 to a case-2 callee (the draft called it
++   with no argument), and the error print 0xA4B88 gets the registers as the calls before left them
++   (extraout_: current values; the draft used the values at entry, in_). */
+@ 6 10 4
++  undefined4 extraout_r5;
++  undefined4 extraout_r6;
++  undefined4 extraout_r7;
++  undefined4 *extraout_r8;
+@ 15 22 7
++  double extraout_f2;
++  double extraout_f3;
++  double extraout_f4;
++  double extraout_f5;
++  double extraout_f6;
++  double extraout_f7;
++  double extraout_f8;
+@ 31 32 0
+@ 47 48 2
++          (**(code **)(param_1[0x46] + 8))(param_1[0x46]);   /* hand: the entry in r3, the result in f1 */
++          dVar5 = extraout_f1;
+@ 70 72 2
++      f_000A4B88(*param_1,extraout_r4,extraout_r5,extraout_r6,extraout_r7,extraout_r8,iVar2,piVar3,extraout_f1,extraout_f2,extraout_f3,
++                 extraout_f4,extraout_f5,extraout_f6,extraout_f7,extraout_f8);

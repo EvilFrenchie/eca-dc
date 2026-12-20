@@ -32,8 +32,9 @@ files, which should match:
 * [KallistiOS](https://github.com/KallistiOS/KallistiOS) 2.2 or newer with its `sh-elf`
   toolchain, under `/opt/toolchains/dc`, and [SH4ZAM](https://github.com/gyrovorbis/sh4zam)
   from kos-ports
-* [Ghidra](https://github.com/NationalSecurityAgency/ghidra) 12.2 or newer and a Java 25 JDK,
-  for the one-time analysis of the game's program
+* [Ghidra](https://github.com/NationalSecurityAgency/ghidra) 12.2 and a Java 25 JDK, for the
+  one-time analysis of the game's program (the build checks what it regenerates from Ghidra's
+  output, so another version may be refused)
 * `make`, `clang` and a C++17 compiler for the host tools
 * Python 3 with `numpy`, `scipy`, `capstone` and `pycparser`
 * [mkdcdisc](https://gitlab.com/simulant/mkdcdisc), for `.cdi` disc images

@@ -383,7 +383,7 @@ void rt_poll_frame(void)
 #ifdef ECA_TPROF
 /* true PC sampling: a 1 kHz TMU1 interrupt records the interrupted PC (64-byte bins) and which
    thread ran (low bits: 0 game, 1 render, 2 loader, 3 other) while Real3D frames are in
-   [ECA_TPROF_START, ECA_TPROF_END]; dumped as "T <bin|thread> <n>" (tools/tprof.py) */
+   [ECA_TPROF_START, ECA_TPROF_END]; dumped as "T <bin|thread> <n>" */
 #ifndef ECA_TPROF_START
 #define ECA_TPROF_START 2450
 #endif

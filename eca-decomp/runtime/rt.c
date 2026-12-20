@@ -96,8 +96,8 @@ int ram_release_free_heap(void)
     g_ram_released += (uint32_t)n;
     return n;
 }
-/* The regions the game always fills are allocated as single blocks, so native code (phase B,
-   docs/DECOMP.md) can use plain pointers into them: pages 0x00-0x1F (code, tables, small data;
+/* The regions the game always fills are allocated as single blocks, so native code (phase B)
+   can use plain pointers into them: pages 0x00-0x1F (code, tables, small data;
    2 MB) and 0x39-0x46 (the object heap; 896 KB). The game touches every page of both. */
 uint8_t *g_ram_block_lo, *g_ram_block_heap;
 static void ram_pages_init(void)

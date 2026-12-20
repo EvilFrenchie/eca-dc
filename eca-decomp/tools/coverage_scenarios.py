@@ -3,7 +3,7 @@
    python3 tools/coverage_scenarios.py <name> [frames]   (idle left right selectleft buttons continue test service autopilot)
    run test with ECA_INPUT_VBLANK=1 (test screens draw no Real3D frames, which time scripts otherwise)
    autopilot: coin and start only, timed in vblanks; run with ECA_AUTOPILOT=1 ECA_INPUT_VBLANK=1, which
-   drives (host/host_main.c; docs/DECOMP.md "Autopilot"). New credits every 3000 vblanks start new games;
+   drives (host/host_main.c). New credits every 3000 vblanks start new games;
    ECA_AP_KEEPHP=1200 as well gets each game to the ending (about 72,000 vblanks)."""
 import sys
 name = sys.argv[1]

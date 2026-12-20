@@ -1,0 +1,9 @@
+sha256 a94bfc45eb2d10721c34e378b1794a1872bd811457c2ad1f3afa465d5a321cc6
+@ 0 0 3
++/* hand-edited draft: 0x7F66C marks empty slots of its float array with the integer -1 (li r31,-1;
++   stw) and finds them with cmpwi -1; Ghidra, typing the array float, wrote the pattern 0xFFFFFFFF as
++   -NAN. The marks are integers. */
+@ 23 24 1
++      *(int *)pfVar3 = -1;
+@ 46 47 1
++          if (*(int *)(pfVar8 + 1) == -1) break;

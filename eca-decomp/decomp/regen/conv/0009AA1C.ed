@@ -1,0 +1,19 @@
+sha256 201c68a74d7b3a63657b1a7b9611e64a022ed05ebcccc87e20a81d6b877f26c3
+@ 1 2 6
++/* 0x9AA1C copy_queue_run (each vblank): copies the queued ROM-to-device entries (TileGen palettes
++   for 0x9A80C's tile sets). Its generated C, except that it empties the queue instead of stopping
++   when a time-base budget runs out. The budget (0x1E0080, from the boot calibration at 0xD0510) is
++   wall-clock time: the Model 3 copies a palette in microseconds, well inside it, but here each word
++   costs far more and interrupts arrive on another clock, so the queue fell behind the pattern
++   uploads and the attract's promo pictures showed with an earlier picture's palette. */
+@ 17 18 6
++        (void)uVar6;
++#ifdef ECA_TSLOG
++        { extern uint32_t g_r3d_frames, g_irq_delivered; extern void rt_diag(const char *fmt, ...);
++          if (RD32S(COPY_QUEUE_COUNT)) rt_diag("CQRUN %d entries f %u irq %u\n", RD32S(COPY_QUEUE_COUNT), g_r3d_frames, g_irq_delivered); }
++#endif
++        while (((uVar2 = (uint32_t)(timebase(g_cpu, 0))), RD32S(COPY_QUEUE_COUNT) != 0))
+@ 27 28 1
++                RCALL(g_cpu->r[3] = (uint32_t)(RD32(puVar1)); g_cpu->lr = DRET_; rom_bank_select_ppc(g_cpu);, g_cpu->r[3]);
+@ 40 41 1
++        RCALL(g_cpu->r[3] = (uint32_t)(4); g_cpu->lr = DRET_; rom_bank_select_ppc(g_cpu);, g_cpu->r[3]);

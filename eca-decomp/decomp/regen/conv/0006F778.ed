@@ -1,0 +1,24 @@
+sha256 78ad28848773b972ebdf6837555ee4ae18fce9cc2c5e2a9b13cf9a4549a7a081
+@ 0 0 3
++/* hand-edited (generated C of 0x6F778, otherwise unchanged): the grid lookup reads its table's
++   6-word header (in ROM) once, through a read cursor, instead of 12 ROM reads; it made ~25% of the
++   game's ROM reads in stage 1 driving. */
+@ 1 2 0
+@ 8 9 0
+@ 12 12 5
++        /* the grid header, read once (nothing is written before the end) through a cursor */
++        rcur_t rc_ = RCUR_INIT;
++        const float h0_ = BITS2F(RCUR32(&rc_, param_1)), h1_ = BITS2F(RCUR32(&rc_, param_1 + 4u));
++        const float h2_ = BITS2F(RCUR32(&rc_, param_1 + 8u)), h3_ = BITS2F(RCUR32(&rc_, param_1 + 12u));
++        const uint32_t w4_ = RCUR32(&rc_, param_1 + 16u), w5_ = RCUR32(&rc_, param_1 + 20u);
+@ 18 21 3
++        (iVar1 = (int32_t)(((int32_t)F2I((((float)((param_6 - ((double_t_)(h0_))))) / h2_)))));
++        (uVar2 = (uint32_t)(((uint32_t)F2I((((float)((param_8 - ((double_t_)(h0_))))) / h2_)))));
++        (uVar6 = (uint32_t)(((uint32_t)F2I((((float)((param_9 - ((double_t_)(h1_))))) / h3_)))));
+@ 35 36 1
++        if ((((int32_t)F2I((((float)((param_7 - ((double_t_)(h1_))))) / h3_))) < ((int32_t)(uVar6))))
+@ 46 50 4
++        (uVar2 = (uint32_t)((-((uint32_t)((((int32_t)(uVar3)) < ((int32_t)w4_)))))));
++        (uVar3 = (uint32_t)(((uVar3 & uVar2) | ((((int32_t)w4_) - 1u) & (~uVar2)))));
++        (uVar2 = (uint32_t)((-((uint32_t)((((int32_t)(uVar5)) < ((int32_t)w5_)))))));
++        (uVar2 = (uint32_t)(((uVar5 & uVar2) | ((((int32_t)w5_) - 1u) & (~uVar2)))));

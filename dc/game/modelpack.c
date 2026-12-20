@@ -1,4 +1,4 @@
-/* Mac runner: write the pre-converted model pack (docs/CONVERTER.md, "Model pack"). Linked into the
+/* Host runner: write the pre-converted model pack. Linked into the
  * decompilation's host runner as its extension (make assets-runner: build/eca-host-assets; the hooks
  * host_ext_frame / host_ext_exit at the end). Run it from this repository's root (it reads gamedata/
  * and writes build/disc/data/).

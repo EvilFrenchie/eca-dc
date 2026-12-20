@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Corrected signatures for Ghidra (docs/DECOMP.md): build/decomp/sigfix.txt, read by
+"""Corrected signatures for Ghidra: build/decomp/sigfix.txt, read by
 tools/ghidra/EcaSigs.java. Two fixes the drafts show:
   - inputs Ghidra left as in_rN / in_fN (hand-written assembly passes values in r6-r12, f4-f13):
     they become parameters, so callers' drafts pass them
@@ -84,7 +84,7 @@ for a, lines in sorted(meta.items()):
     # arguments are positional: a hidden r6 means r3-r5 are arguments too (0x8C98C read r6-r8 and its
     # signature had only those, so callers dropped their first three arguments; 0x99328 the same)
     # (only within the argument registers r3-r10 / f1-f8: assembly passes r11/r12 on their own)
-    # (not in the hand-written assembly kernel 0xC8CDC-0xD3700, docs/ANALYSIS.md: no C convention)
+    # (not in the hand-written assembly kernel 0xC8CDC-0xD3700: no C convention)
     for k, lo, hi in ((("r", 3, 10), ("f", 1, 8)) if not 0xC8CDC <= a < 0xD3700 else ()):
         top = max((int(r[1:]) for r in regs if r[0] == k and int(r[1:]) <= hi), default=0)
         regs |= {f"{k}{i}" for i in range(lo, top + 1)}

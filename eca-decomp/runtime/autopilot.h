@@ -32,7 +32,7 @@ static const char *ap_getenv(const char *n)
 static float ap_f32(uint32_t a) { union { uint32_t u; float f; } x = { mem_r32(a) }; return x.f; }
 static int ap_driving, ap_selecting, ap_no_start;   /* the autopilot's controls, kept over script updates */
 static uint8_t ap_adc[3], ap_game_clear;
-/* ---- ECA_AUTOPILOT=1: a driver for coverage runs (host only, off by default; docs/DECOMP.md "Autopilot").
+/* ---- ECA_AUTOPILOT=1: a driver for coverage runs (host only, off by default).
    Each Real3D frame of a stage it reads the player car and the game's course line from guest RAM / ROM
    and sets steering, accelerator and brake (g_adc) over the ECA_INPUT script, which still gives coin
    and start (tools/coverage_scenarios.py autopilot). Gains: ECA_AP_<name>[_S<stage>] overrides.
@@ -142,7 +142,7 @@ static void autopilot(uint32_t frame)
     }
     if (!on) return;
     ap_stage = (int)mem_r32(0x1F0208);
-    if (ap_stage != loaded_stage) {   /* the gains (tuned on the host, 2026-12-12) */
+    if (ap_stage != loaded_stage) {   /* the gains (tuned on the host) */
         loaded_stage = ap_stage;
         /* per stage (index 0-3; stage 4 uses stage 3's): tuned for robustness over start timings */
 #define AP_ST(a, b, c) (ap_stage == 1 ? (b) : ap_stage == 2 ? (c) : (a))

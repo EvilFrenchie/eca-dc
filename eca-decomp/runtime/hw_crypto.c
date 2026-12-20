@@ -1,8 +1,10 @@
-/* Sega 315-5881 security device decryption (Model 3 security board), ported to C for the eca-decomp
- * runtime from Supermodel's Crypto.cpp, which took it from MAME.
- * Based on original work by Andreas Naive, Olivier Galibert and David Haywood in MAME.
- * Portions Copyright (c) Andreas Naive, Olivier Galibert and David Haywood, used under the BSD
- * 3-Clause License:
+/* Sega 315-5881 security device decryption (the Model 3 security board): a C port of MAME's
+ * src/mame/sega/315-5881_crypt.cpp for the eca-decomp runtime. The device class is file statics
+ * here and the callers' interface is in hw.h; the algorithm, the tables and the notes are MAME's.
+ *
+ * license:BSD-3-Clause
+ * copyright-holders:Andreas Naive, Olivier Galibert, David Haywood
+ *
  *   Redistribution and use in source and binary forms, with or without modification, are
  *   permitted provided that the following conditions are met: (1) redistributions of source code
  *   must retain the above copyright notice, this list of conditions and the following disclaimer;
@@ -15,70 +17,47 @@
  *   IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY
  *   AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
  *   CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
- *   CONSEQUENTIAL DAMAGES ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE.
+ *   CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ *   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ *   THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+ *   OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ *   POSSIBILITY OF SUCH DAMAGE.
  */
+#include <assert.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
-#include <stdio.h>
 #include "hw.h"
 
-typedef uint8_t UINT8;
-typedef uint16_t UINT16;
-typedef uint32_t UINT32;
-
-#define FN1GK 38
-#define FN2GK 32
-// useful macros to deal with bit shuffling encryptions
-#define BIT(x,n) (((x)>>(n))&1)
-
-#define BITSWAP8(val,B7,B6,B5,B4,B3,B2,B1,B0) \
-	((BIT(val,B7) << 7) | (BIT(val,B6) << 6) | (BIT(val,B5) << 5) | (BIT(val,B4) << 4) | \
-		(BIT(val,B3) << 3) | (BIT(val,B2) << 2) | (BIT(val,B1) << 1) | (BIT(val,B0) << 0))
-
-#define BITSWAP16(val,B15,B14,B13,B12,B11,B10,B9,B8,B7,B6,B5,B4,B3,B2,B1,B0) \
-	((BIT(val,B15) << 15) | (BIT(val,B14) << 14) | (BIT(val,B13) << 13) | (BIT(val,B12) << 12) | \
-		(BIT(val,B11) << 11) | (BIT(val,B10) << 10) | (BIT(val, B9) <<  9) | (BIT(val, B8) <<  8) | \
-		(BIT(val, B7) <<  7) | (BIT(val, B6) <<  6) | (BIT(val, B5) <<  5) | (BIT(val, B4) <<  4) | \
-		(BIT(val, B3) <<  3) | (BIT(val, B2) <<  2) | (BIT(val, B1) <<  1) | (BIT(val, B0) <<  0))
-
-#define BITSWAP24(val,B23,B22,B21,B20,B19,B18,B17,B16,B15,B14,B13,B12,B11,B10,B9,B8,B7,B6,B5,B4,B3,B2,B1,B0) \
-	((BIT(val,B23) << 23) | (BIT(val,B22) << 22) | (BIT(val,B21) << 21) | (BIT(val,B20) << 20) | \
-		(BIT(val,B19) << 19) | (BIT(val,B18) << 18) | (BIT(val,B17) << 17) | (BIT(val,B16) << 16) | \
-		(BIT(val,B15) << 15) | (BIT(val,B14) << 14) | (BIT(val,B13) << 13) | (BIT(val,B12) << 12) | \
-		(BIT(val,B11) << 11) | (BIT(val,B10) << 10) | (BIT(val, B9) <<  9) | (BIT(val, B8) <<  8) | \
-		(BIT(val, B7) <<  7) | (BIT(val, B6) <<  6) | (BIT(val, B5) <<  5) | (BIT(val, B4) <<  4) | \
-		(BIT(val, B3) <<  3) | (BIT(val, B2) <<  2) | (BIT(val, B1) <<  1) | (BIT(val, B0) <<  0))
-
-#define BITSWAP32(val,B31,B30,B29,B28,B27,B26,B25,B24,B23,B22,B21,B20,B19,B18,B17,B16,B15,B14,B13,B12,B11,B10,B9,B8,B7,B6,B5,B4,B3,B2,B1,B0) \
-	((BIT(val,B31) << 31) | (BIT(val,B30) << 30) | (BIT(val,B29) << 29) | (BIT(val,B28) << 28) | \
-		(BIT(val,B27) << 27) | (BIT(val,B26) << 26) | (BIT(val,B25) << 25) | (BIT(val,B24) << 24) | \
-		(BIT(val,B23) << 23) | (BIT(val,B22) << 22) | (BIT(val,B21) << 21) | (BIT(val,B20) << 20) | \
-		(BIT(val,B19) << 19) | (BIT(val,B18) << 18) | (BIT(val,B17) << 17) | (BIT(val,B16) << 16) | \
-		(BIT(val,B15) << 15) | (BIT(val,B14) << 14) | (BIT(val,B13) << 13) | (BIT(val,B12) << 12) | \
-		(BIT(val,B11) << 11) | (BIT(val,B10) << 10) | (BIT(val, B9) <<  9) | (BIT(val, B8) <<  8) | \
-		(BIT(val, B7) <<  7) | (BIT(val, B6) <<  6) | (BIT(val, B5) <<  5) | (BIT(val, B4) <<  4) | \
-		(BIT(val, B3) <<  3) | (BIT(val, B2) <<  2) | (BIT(val, B1) <<  1) | (BIT(val, B0) <<  0))
+#define BIT(x, n) (((x) >> (n)) & 1)
+/* MAME's bitswap<16>: result bit 15 is bit b15 of v, ..., result bit 0 is bit b0 of v */
+#define BITSWAP16(v, b15, b14, b13, b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0) \
+	((BIT(v, b15) << 15) | (BIT(v, b14) << 14) | (BIT(v, b13) << 13) | (BIT(v, b12) << 12) | \
+	 (BIT(v, b11) << 11) | (BIT(v, b10) << 10) | (BIT(v, b9) << 9) | (BIT(v, b8) << 8) | \
+	 (BIT(v, b7) << 7) | (BIT(v, b6) << 6) | (BIT(v, b5) << 5) | (BIT(v, b4) << 4) | \
+	 (BIT(v, b3) << 3) | (BIT(v, b2) << 2) | (BIT(v, b1) << 1) | BIT(v, b0))
 
 enum {
-//        BUFFER_SIZE = 32768, LINE_SIZE = 512,
-		BUFFER_SIZE = 2, LINE_SIZE = 512,  // this should be a stream, without any 'BUFFER_SIZE' ? I guess the SH4 DMA implementation isn't on a timer tho?
-		FLAG_COMPRESSED = 0x20000
+	BUFFER_SIZE = 2, LINE_SIZE = 512,
+	FLAG_COMPRESSED = 0x20000
 };
+enum { FN1GK = 38, FN2GK = 32 };
 
 struct sbox {
 	uint8_t table[64];
-	int inputs[6];      /* positions of the inputs bits, -1 means no input except from key */
-	int outputs[2];     /* positions of the output bits */
+	int inputs[6];      // positions of the inputs bits, -1 means no input except from key
+	int outputs[2];     // positions of the output bits
 };
+
 static uint16_t (*m_read)(uint32_t);
 static uint32_t key;
 static uint8_t buffer[BUFFER_SIZE];
-static uint8_t line_buffer[LINE_SIZE];
-static uint8_t line_buffer_prev[LINE_SIZE];
+static uint8_t line_buffers[2][LINE_SIZE];
+static uint8_t *line_buffer = line_buffers[0], *line_buffer_prev = line_buffers[1];
 static uint32_t prot_cur_address;
 static uint16_t subkey, dec_hist;
 static uint32_t dec_header;
-static int enc_ready;
+static bool enc_ready;
 static int buffer_pos, line_buffer_pos, line_buffer_size, buffer_bit, buffer_bit2;
 static uint8_t buffer2[2];
 static uint16_t buffer2a;
@@ -86,6 +65,7 @@ static int block_size;
 static int block_pos;
 static int block_numlines;
 static int done_compression;
+
 static int feistel_function(int input, const struct sbox *sboxes, uint32_t subkeys);
 static uint16_t block_decrypt(uint32_t game_key, uint16_t sequence_key, uint16_t counter, uint16_t data);
 static uint16_t get_decrypted_16(void);
@@ -94,43 +74,24 @@ static void enc_start(void);
 static void enc_fill(void);
 static void line_fill(void);
 
-
-
-
-void crypto_init(uint32_t encryptionKey, uint16_t (*ReadRAMCallback)(uint32_t))
+/* device_start: the game's key and the read of the security board's RAM */
+void crypto_init(uint32_t game_key, uint16_t (*read_ram)(uint32_t))
 {
-
-	m_read = ReadRAMCallback;
-	//m_read.bind_relative_to(*owner());
-
-/*
-	save_pointer(NAME(buffer), BUFFER_SIZE);
-	save_pointer(NAME(line_buffer), LINE_SIZE);
-	save_pointer(NAME(line_buffer_prev), LINE_SIZE);
-	save_item(NAME(prot_cur_address));
-	save_item(NAME(subkey));
-	save_item(NAME(enc_ready));
-	save_item(NAME(dec_hist));
-	save_item(NAME(dec_header));
-	save_item(NAME(buffer_pos));
-	save_item(NAME(line_buffer_pos));
-	save_item(NAME(line_buffer_size));
-*/
-
-	key = encryptionKey;
+	m_read = read_ram;
+	key = game_key;
 }
 
-void crypto_reset()
+/* device_reset */
+void crypto_reset(void)
 {
 	memset(buffer, 0, BUFFER_SIZE);
-	memset(line_buffer, 0, LINE_SIZE);
-	memset(line_buffer_prev, 0, LINE_SIZE);
+	memset(line_buffers, 0, sizeof line_buffers);
 
 	prot_cur_address = 0;
 	subkey = 0;
 	dec_hist = 0;
 	dec_header = 0;
-	enc_ready = 0;
+	enc_ready = false;
 
 	buffer_pos = 0;
 	line_buffer_pos = 0;
@@ -138,10 +99,8 @@ void crypto_reset()
 	buffer_bit = 0;
 }
 
-UINT16 crypto_decrypt(UINT8 **base)
+uint16_t crypto_decrypt(uint8_t **base)
 {
-  if (key == 0)
-    return 0xFFFF;
 	if(!enc_ready)
 		enc_start();
 	if(dec_header & FLAG_COMPRESSED) {
@@ -150,8 +109,6 @@ UINT16 crypto_decrypt(UINT8 **base)
 			if (done_compression == 1)
 				enc_start();
 
-
-
 			line_fill();
 		}
 		*base = line_buffer + line_buffer_pos;
@@ -159,6 +116,7 @@ UINT16 crypto_decrypt(UINT8 **base)
 	} else {
 		if(buffer_pos == BUFFER_SIZE)
 			enc_fill();
+
 		*base = buffer + buffer_pos;
 		buffer_pos += 2;
 	}
@@ -166,25 +124,25 @@ UINT16 crypto_decrypt(UINT8 **base)
 	return ((*base)[0] << 8) | (*base)[1];
 }
 
-void crypto_set_address_low(UINT16 data)
+void crypto_set_address_low(uint16_t data)
 {
 	prot_cur_address = (prot_cur_address & 0xffff0000) | data;
-	enc_ready = 0;
+	enc_ready = false;
 }
 
-void crypto_set_address_high(UINT16 data)
+void crypto_set_address_high(uint16_t data)
 {
 	prot_cur_address = (prot_cur_address & 0x0000ffff) | (data << 16);
-	enc_ready = 0;
+	enc_ready = false;
 
 	buffer_bit = 7;
 	buffer_bit2 = 15;
 }
 
-void crypto_set_subkey(UINT16 data)
+void crypto_set_subkey(uint16_t data)
 {
 	subkey = data;
-	enc_ready = 0;
+	enc_ready = false;
 }
 
 /***************************************************************************
@@ -601,7 +559,7 @@ static const int fn2_sequence_key_scheduling[16] = {77,34,8,42,36,27,69,66,13,9,
 
 static const int fn2_middle_result_scheduling[16] = {1,10,44,68,74,78,81,95,2,4,30,40,41,51,53,58};
 
-static int feistel_function(int input, const struct sbox *sboxes, UINT32 subkeys)
+static int feistel_function(int input, const struct sbox *sboxes, uint32_t subkeys)
 {
 	int k,m;
 	int aux;
@@ -631,18 +589,18 @@ noticing that the weak key-scheduling would allow to create some pregenerated lo
 of the function. Even so, it would still be pretty slow, so caching techniques could be a wiser option here.
 **************************/
 
-static UINT16 block_decrypt(UINT32 game_key, UINT16 sequence_key, UINT16 counter, UINT16 data)
+static uint16_t block_decrypt(uint32_t game_key, uint16_t sequence_key, uint16_t counter, uint16_t data)
 {
 	int j;
 	int aux, aux2;
 	int A, B;
 	int middle_result;
-	UINT32 fn1_subkeys[4];
-	UINT32 fn2_subkeys[4];
+	uint32_t fn1_subkeys[4];
+	uint32_t fn2_subkeys[4];
 
 	/* Game-key scheduling; this could be done just once per game at initialization time */
-	memset(fn1_subkeys, 0, sizeof(UINT32) * 4);
-	memset(fn2_subkeys, 0, sizeof(UINT32) * 4);
+	memset(fn1_subkeys, 0, sizeof(uint32_t) * 4);
+	memset(fn2_subkeys, 0, sizeof(uint32_t) * 4);
 
 	for (j = 0; j < FN1GK; ++j) {
 		if (BIT(game_key, fn1_game_key_scheduling[j][0]) != 0) {
@@ -735,14 +693,14 @@ static UINT16 block_decrypt(UINT32 game_key, UINT16 sequence_key, UINT16 counter
 }
 
 
-static UINT16 get_decrypted_16(void)
+static uint16_t get_decrypted_16(void)
 {
-	UINT16 enc;
+	uint16_t enc;
 
 	enc = m_read(prot_cur_address);
 
-	UINT16 dec = block_decrypt(key, subkey, prot_cur_address, enc);
-	UINT16 res = (dec & 3) | (dec_hist & 0xfffc);
+	uint16_t dec = block_decrypt(key, subkey, prot_cur_address, enc);
+	uint16_t res = (dec & 3) | (dec_hist & 0xfffc);
 	dec_hist = dec;
 
 	prot_cur_address ++;
@@ -759,7 +717,7 @@ static void enc_start(void)
 	done_compression = 0;
 	buffer_pos = BUFFER_SIZE;
 
-	if (buffer_bit2 != 15) // if we have remaining bits in the decompression buffer we shouldn't read the next word yet but should instead use the bits we have?? (twcup98) (might just be because we should be pulling bytes not words?)
+	if (buffer_bit2 < 14) // if we have remaining bits in the decompression buffer we shouldn't read the next word yet but should instead use the bits we have?? (twcup98 needs this, twsoc98 value is 14 on title screen and expects normal logic)
 	{
 //      printf("buffer_bit2 is %d\n", buffer_bit2);
 		dec_header = (buffer2a & 0x0003) << 16;
@@ -790,16 +748,15 @@ static void enc_start(void)
 		buffer_bit2 = 15;
 	}
 
-	//printf("header %08x\n", dec_header);
-	enc_ready = 1;
+	enc_ready = true;
 }
 
 static void enc_fill(void)
 {
-	//assert(buffer_pos == BUFFER_SIZE);
+	assert(buffer_pos == BUFFER_SIZE);
 	for(int i = 0; i != BUFFER_SIZE; i+=2) {
-		UINT16 val = get_decrypted_16();
-		buffer[i] = val & 0xFF;
+		uint16_t val = get_decrypted_16();
+		buffer[i] = val;
 		buffer[i+1] = val >> 8;
 		block_pos+=2;
 
@@ -832,7 +789,7 @@ static void enc_fill(void)
                count = ccc + 1
 11111111 - empty node
 */
-static const UINT8 trees[9][2][32] = {
+static const uint8_t trees[9][2][32] = {
 	{
 		{0x01,0x10,0x0f,0x05,0xc4,0x13,0x87,0x0a,0xcc,0x81,0xce,0x0c,0x86,0x0e,0x84,0xc2,
 			0x11,0xc1,0xc3,0xcf,0x15,0xc8,0xcd,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,},
@@ -898,7 +855,7 @@ static int get_compressed_bit(void)
 	{
 		buffer_bit2 = 0;
 		buffer2a = get_decrypted_16();
-		buffer2[0] = buffer2a & 0xFF;
+		buffer2[0] = buffer2a;
 		buffer2[1] = buffer2a >> 8;
 	//  block_pos+=2;
 		buffer_pos = 0;
@@ -921,12 +878,11 @@ static int get_compressed_bit(void)
 }
 static void line_fill(void)
 {
-	//assert(line_buffer_pos == line_buffer_size);
-	/* the C++ swapped the two buffers: lp = the previous line (read), lc = the new current line
-	   (written, then served from line_buffer) */
-	memcpy(line_buffer_prev, line_buffer, LINE_SIZE);
-	UINT8 *lp = line_buffer_prev;
-	UINT8 *lc = line_buffer;
+	assert(line_buffer_pos == line_buffer_size);
+	uint8_t *lp = line_buffer;
+	uint8_t *lc = line_buffer_prev;
+
+	line_buffer = lc; line_buffer_prev = lp;
 
 	line_buffer_pos = 0;
 
@@ -937,7 +893,7 @@ static void line_fill(void)
 
 		int slot = i ? i < line_buffer_size - 7 ? 1 : (i & 7) + 1 : 0;
 
-		UINT32 tmp = 0;
+		uint32_t tmp = 0;
 		while (!(tmp&0x80))
 			if(get_compressed_bit())
 				tmp = trees[slot][1][tmp];
@@ -958,7 +914,7 @@ static void line_fill(void)
 
 			} else {
 				// Get a byte in the stream and write n times
-				UINT8 byte;
+				uint8_t byte;
 				byte =         get_compressed_bit()  << 1;
 				byte = (byte | get_compressed_bit()) << 1;
 				byte = (byte | get_compressed_bit()) << 1;
@@ -978,8 +934,5 @@ static void line_fill(void)
 	if (block_numlines == block_pos)
 	{
 		done_compression = 1;
-	}
-	else
-	{
 	}
 }

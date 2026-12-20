@@ -1,0 +1,10 @@
+sha256 a18169ad7e809cc44d64fd661784230e8128e8aa96de2288bf58192a6f878df1
+@ 0 0 3
++/* 0xDADAC: the game heap's free (the block starts 12 bytes before the pointer; its first word is its
++   size in words). Its generated C, plus one hook: character mesh work waiting for the next step's
++   draw decision (0x6BD58, ECA_SKIP_DRAW) runs first if it reads this block. */
+@ 4 4 4
++#ifdef ECA_SKIP_DRAW
++    { extern void skin_before_free(uint32_t lo, uint32_t hi);   /* character meshes waiting (0x6BD58) run before their memory goes */
++      skin_before_free((uint32_t)param_1 - 12u, (uint32_t)param_1 - 12u + (RD32((uint32_t)(param_1 - 12)) & 0x3FFFFFFFu) * 4u); }
++#endif

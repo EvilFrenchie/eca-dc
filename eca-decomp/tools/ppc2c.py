@@ -698,7 +698,7 @@ if not os.environ.get("ECA_NO_MATHLIB"):
 # the registers the PowerPC EABI lets a callee change are reloaded (r0, r3-r12, f0-f13, cr0, cr1,
 # cr5-cr7, CTR, XER): callees restore r1, r2, r13-r31, f14-f31 and cr2-cr4. Interrupt handlers
 # restore everything, so IRQ polls need no sync. A longjmp landing (unwind_dispatch) reloads all.
-V2 = os.environ.get("ECA_V2") is not None   # opt-in: slower on the SH-4 (see docs/RECOMPILER.md)
+V2 = os.environ.get("ECA_V2") is not None   # opt-in: slower on the SH-4
 # r1, r2 and r13 are reloaded too: boot code switches the stack and sets the small-data bases
 VOLATILE = ({f"r{k}" for k in [0, 1, 2, 13] + list(range(3, 13))} | {f"f{k}" for k in range(14)}
             | {"cr0", "cr1", "cr5", "cr6", "cr7", "ctr", "ca", "so"})

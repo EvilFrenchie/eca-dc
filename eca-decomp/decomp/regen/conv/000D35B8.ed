@@ -1,0 +1,15 @@
+sha256 d173364f0ca06b173e3ccee4fa8f57359b9e0c2472b02cde82b164f6800981ed
+@ 0 0 6
++/* hand-written: 0xD35B8, the banked-ROM select: when the bank lock (bit 7 of 0x1E0061) is clear and
++   the bank fits the window size (bits 4-6), stores the new bank in 0x1E0061's low nibble, writes
++   the bank register (0xFE100008, active low), and waits 200 loop turns for the board to switch.
++   Returns the previous bank. ECA_SKIP_DELAYS (the Dreamcast build) leaves the wait out: the bank
++   register takes effect at once there, and the wait (with an interrupt poll each turn) was ~10%
++   of the Dreamcast's game-thread time; it has 61 callers (sound commands, texture loads). */
+@ 1 2 0
+@ 18 18 1
++#ifndef ECA_SKIP_DELAYS
+@ 26 26 3
++#else
++                (void)iVar3;
++#endif

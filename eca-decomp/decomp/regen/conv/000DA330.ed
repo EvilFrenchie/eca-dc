@@ -1,0 +1,9 @@
+sha256 38a5c474838536ca286b94b9898d20ee73adb919431b3735d58080adf587e701
+@ 0 0 2
++/* 0xDA330: resets the game heap (one free block). Its generated C, plus one hook: character mesh
++   work waiting for the next step's draw decision (0x6BD58, ECA_SKIP_DRAW) runs first. */
+@ 4 4 4
++#ifdef ECA_SKIP_DRAW
++    { extern void skin_before_free(uint32_t lo, uint32_t hi);   /* the whole heap goes: waiting character mesh work runs first */
++      skin_before_free(0u, 0x800000u); }
++#endif

@@ -1,0 +1,25 @@
+sha256 e7920180acbafb6888ba47ce26d9e2531c702f6ebbe092dd2532c19fc9e145ca
+@ 0 0 2
++/* hand-edited draft: 0xDA580 (split a free block for an allocation) returns the block's user pointer
++   (header + 12) in r3; the draft was void, so the allocator got a stale r3 and the heap broke. */
+@ 5 6 1
++  int iVar2;
+@ 7 8 0
+@ 9 11 2
++  iVar3 = param_1[2];
++  iVar2 = -*param_1 - param_2;
+@ 13 14 1
++  if (iVar2 < 5) {
+@ 15 16 1
++    (&DAT_003b3530)[iVar3] = param_1[1];
+@ 20 21 1
++    param_1[param_2] = -iVar2;
+@ 23 24 1
++    param_1[param_2 + iVar2 + -1] = param_1[param_2];
+@ 25 26 1
++    (&DAT_003b3530)[iVar3] = (&DAT_003b3530)[iVar3] + param_2;
+@ 29 32 2
++  param_1[1] = (int)(param_1 + 3);
++  param_1[2] = (int)(param_1 + 3);
+@ 33 34 1
++  return param_1 + 3;   /* hand: the block's user pointer, in r3 */

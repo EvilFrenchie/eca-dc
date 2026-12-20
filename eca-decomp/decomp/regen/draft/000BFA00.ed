@@ -1,0 +1,8 @@
+sha256 3177613cea301717993d16dbcfec995494eba2e1e3c2e47701bd64f5bb5f04bd
+@ 0 0 2
++/* hand-edited draft: 0xBFA00 takes a register pair from 0x7FBE8, which returns *(0x1F0000) in r3 and
++   leaves r4 as the caller set it (the draft widened r3 alone, so the high half was 0). */
+@ 15 16 0
+@ 18 21 2
++  uVar6 = f_0007FBE8();   /* hand: r3 = *(0x1F0000) */
++  uVar7 = uVar5;          /* hand: r4, which 0x7FBE8 leaves as passed */

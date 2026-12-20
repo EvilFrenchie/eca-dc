@@ -1,4 +1,4 @@
-/* Runtime for decompiled functions in the hybrid build (docs/DECOMP.md, phase A): guest memory
+/* Runtime for decompiled functions in the hybrid build: guest memory
    accessors by width, calls into recompiled code (RCALL), guest stack frames for locals whose
    address is taken (GFRAME), and the Ghidra intrinsics. */
 #pragma once

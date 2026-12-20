@@ -21,12 +21,12 @@ DEPS := -MMD -MP   # header and #include dependencies (decomp_*.c include build/
 # whole-program (link-time) optimisation, on by default (LTO= turns it off): GCC inlines and
 # specialises across files (native routines, bridges, small decompiled functions into their
 # callers); each file keeps its own -Os / -O2 choice per function. Stage 1: game 19.0 -> 18.1 ms a
-# step, strict Flycast 16.1 -> 14.4; 57 KB less code (docs/PERFORMANCE.md)
+# step, strict Flycast 16.1 -> 14.4; 57 KB less code
 LTO ?= -flto=auto
-# draw-only object handlers skipped on steps whose frame will not be drawn (docs/PERFORMANCE.md); SKIPDRAW= turns it off
+# draw-only object handlers skipped on steps whose frame will not be drawn; SKIPDRAW= turns it off
 SKIPDRAW ?= -DECA_SKIP_DRAW
 # fast tier: natives that trade the last bits of exactness for speed (sh4zam), checked by long runs
-# rather than the frame tests (docs/PERFORMANCE.md); FASTTIER= turns it off
+# rather than the frame tests; FASTTIER= turns it off
 FASTTIER ?= -DECA_FAST_PROJ -DECA_FAST_MESH
 # evicted pack models kept in sound RAM (render.c mv_save); MVICTIM= turns it off
 MVICTIM ?= -DECA_MVICTIM

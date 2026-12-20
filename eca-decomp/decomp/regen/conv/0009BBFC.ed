@@ -1,0 +1,11 @@
+sha256 1123ef4f111facb11256a90b45082c4032c8d8632675258bfc0d81d8d227af54
+@ 0 0 4
++/* 0x9BBFC (task: tyre marks): its generated C, plus one hook. The first loop draws the 100 marks
++   (0x9BB98: the mark's stored matrix, then its Real3D node); the second lays new marks under the
++   wheels (state: the ring of marks, the sounds). ECA_SKIP_DRAW: on a step whose frame is not drawn
++   (skipdraw_now, rt.c) the first loop is not run, as the draw-only object handlers in 0xDC164. */
+@ 17 17 4
++#ifdef ECA_SKIP_DRAW
++        extern int skipdraw_now(void);
++        if (!skipdraw_now())   /* the marks are only drawn: not on a step whose frame is not drawn */
++#endif

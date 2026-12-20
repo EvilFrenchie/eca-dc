@@ -14,8 +14,8 @@ A texture is keyed by its tile descriptor (as dc/game/render.c builds it from th
 and the VROM word address of the uploaded cell at the tile's origin, which the runtime knows from
 its upload records: the same key always means the same texels.
 
-Input: host dumps made with ECA_DUMP_FRAME (<prefix>.texups/.ram/.culllo/.cullhi/.poly) after
-eca-decomp/tools/texsheet.py. Output (build/, never committed):
+Input: host dumps made with ECA_DUMP_FRAME (<prefix>.texups/.ram/.culllo/.cullhi/.poly).
+Output (build/, never committed):
   <out>.texpack   'ETP1', u32 count, then count x { u32 desc, u32 cell, u32 offset, u32 size,
                   u16 w, u16 h, u8 format, u8 pad[3] } sorted by (desc, cell), then the data
   formats: 0 ARGB1555 twiddled, 1 ARGB4444 twiddled, 2 VQ ARGB1555, 3 VQ ARGB4444,

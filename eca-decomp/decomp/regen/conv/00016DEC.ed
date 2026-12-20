@@ -1,0 +1,19 @@
+sha256 58d1b88644c652a36f38664466957e22bdf148ed55fc9cd69a048e30ad9499ed
+@ 0 0 2
++/* 0x16DEC (object scripts: the crowds): its generated C with the first loop iteration's poll and
++   wait counter ahead of the base pointer and the constants (most calls only count down and return). */
+@ 7 8 0
+@ 22 22 9
++        /* the first iteration's poll and wait counter before the rest of the entry: most calls only
++           count down (the same accesses in the same order; the base pointer and the constants are
++           reads with no effect, made after) */
++        DPOLL();
++        (iVar5 = (int32_t)(RD32((param_1 + (uint32_t)(0x25) * 4u))));
++        WR32((param_1 + (uint32_t)(0x25) * 4u), (iVar5 + (-1)));
++        if ((0 < iVar5))
++            return;
++        GBASE(param_1, 0, 396);
+@ 24 24 1
++        goto first_;
+@ 34 34 1
++                first_:;

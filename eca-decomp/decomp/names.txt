@@ -1,10 +1,10 @@
-# Names for the game's functions (tools/names.py; docs/DECOMP.md, "Names").
+# Names for the game's functions (tools/names.py).
 #   ADDR NAME[(PARAM, ...)]   # what it does
 # The program has no symbols: names are ours, from the docs, the hand-written functions and reading
 # the drafts. "likely" marks a guess from use. NAME is the decompiled C function (symbol d_ADDR),
 # NAME_ppc its PowerPC-convention entry (f_ADDR); both stay keyed by address in the binary.
 
-# ---- vectors, boot and the frame loop (docs/ANALYSIS.md)
+# ---- vectors, boot and the frame loop
 00000100 vec_reset                 # reset vector: r13, HID0, board id, PCI bridge, enters C with rfi
 00000500 vec_external_irq          # external interrupt vector (to 0xCD720)
 00000900 vec_decrementer           # decrementer exception vector (to 0xCD7F0)
@@ -56,7 +56,7 @@
 000D21E8 irq_acknowledge           # acknowledges the interrupt controller (from the external interrupt; likely)
 000D3EC8 battery_warning           # prints BATTERY VOLTAGE IS LESS THAN 2.6
 
-# ---- Real3D: scene, DMA, nodes (docs/R3D_API.md)
+# ---- Real3D: scene, DMA, nodes
 000CEB5C r3d_scene_begin           # flips the ping-pong flag, node pointer = 0x1C0010
 000CEC40 r3d_scene_end             # finishes lists and viewports, queues DMA of the changed ranges, frame trigger
 000D00E8 r3d_draw_object(obj)      # writes a culling node for object r3 with the current matrix
@@ -100,7 +100,7 @@
 0009A948 copy_queue_push           # queues a ROM-to-device copy {source, destination, count, bank}
 0009AA1C copy_queue_run            # copies queued entries within a time budget (each vblank)
 
-# ---- matrix library: the current matrix in f20-f31, a stack at r15 (docs/R3D_API.md)
+# ---- matrix library: the current matrix in f20-f31, a stack at r15
 000CB5E0 mtx_push
 000CB614 mtx_pop
 000CB64C mtx_load                  # from r3

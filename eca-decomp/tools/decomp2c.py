@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ghidra drafts -> compilable C for the hybrid build (docs/DECOMP.md, phase A).
+"""Ghidra drafts -> compilable C for the hybrid build.
 
 Input:  build/decomp/raw/<addr>.c (Ghidra C) and build/decomp/meta/<addr>.txt (signature, globals,
         stack locals, from tools/ghidra/EcaExport.java).
@@ -37,6 +37,10 @@ LISTS = (OUT.rstrip("/") + ".") if os.environ.get("DECOMP_OUT") else os.path.joi
 # hand fixes: decomp/hand/XXXXXXXX.c / .txt (a draft / signature meta in Ghidra's form) replace
 # Ghidra's; XXXXXXXX.final.c is finished C (d_ function and bridge, matching the signature) used as is
 HAND = os.path.join(ROOT, "decomp", "hand")
+# DECOMP_NO_FINAL=<list>: these addresses' .final.c are left aside and the functions converted (the
+# base text of tools/regen.py's "conv" kind: a .final.c kept as edits over the converter's output)
+NO_FINAL = ({int(x, 16) for x in open(os.environ["DECOMP_NO_FINAL"]).read().split()}
+            if os.environ.get("DECOMP_NO_FINAL") else set())
 
 
 def draft_path(addr):
@@ -1468,7 +1472,7 @@ def cursors(text, addr):
     load; otherwise (another page, ROM, MMIO, an unallocated page) the accessor as before. Not in the hot
     functions (dc/game/hot.txt), whose accessors are inline already. Off unless DECOMP_CURSORS=1: on
     stage 1 it turned 1,594 reads in 426 functions into cursor reads, cost 56 KB of code and changed
-    neither the accessors' share (13.6 -> 13.5% of the game thread) nor the speed (docs/PERFORMANCE.md)."""
+    neither the accessors' share (13.6 -> 13.5% of the game thread) nor the speed."""
     if not os.environ.get("DECOMP_CURSORS") or addr in _HOT_LIST:
         return text
     m = re.search(r"^[^\s/*#].*\bd_[0-9A-F]{8}\((.*)\)$", text, re.M)
@@ -1927,7 +1931,7 @@ def main():
                 report[a] = "returns void but callers use r3"
                 continue
             final = os.path.join(HAND, f"{a:08X}.final.c")
-            if os.path.exists(final):   # hand-written C (d_ function + bridge), used as is
+            if a not in NO_FINAL and os.path.exists(final):   # hand-written C (d_ function + bridge), used as is
                 ok.add(a)
                 if rnd == 0:
                     texts0[a] = open(final).read()
@@ -1957,7 +1961,7 @@ def main():
             entry_rd, after_rd = reg_reads(texts0)
             # nor into hand-written functions (decomp/hand/*.final.c): many keep register conventions
             # of their own (interrupt vectors, results in several registers)
-            hand = {int(f[:8], 16) for f in os.listdir(HAND) if f.endswith(".final.c")}
+            hand = {int(f[:8], 16) for f in os.listdir(HAND) if f.endswith(".final.c")} - NO_FINAL
             dcall = dcall - entry_rd - hand
             # callees that make no call at all need no arguments in registers
             DCALL_LEAF.update(a for a, t in texts0.items() if "RCALL(" not in t and "call_indirect(" not in t)

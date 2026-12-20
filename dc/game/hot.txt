@@ -104,7 +104,7 @@
 000CBC0C
 000CD060
 000CFC20
-# 2026-12-14: hottest decompiled functions on the Dreamcast (ECA_BENCH PC and return-address profiles,
+# Hottest decompiled functions on the Dreamcast (ECA_BENCH PC and return-address profiles,
 # stage 1 play); tools/decomp_use.py puts decompiled hot functions in decomp_hot.c (-O2, inline accessors)
 000B5DE8
 000D329C
@@ -166,9 +166,9 @@
 0008C94C
 000D07B4
 000D10D8
-# Added 2026-12-17: the decompiled and recompiled functions with the most Dreamcast time outside this
+# Added: the decompiled and recompiled functions with the most Dreamcast time outside this
 # list (own samples plus the out-of-line accessor calls they make), stage 1 drive profiles of course 0
-# and courses 1-2 (docs/PERFORMANCE.md, ledger)
+# and courses 1-2
 000B3364
 00027464
 00027A8C

@@ -1,0 +1,15 @@
+sha256 6fba56e152c1583170efea88d4edf26af4f1166392bc422b42ce222dbede86dd
+@ 0 0 3
++/* hand-edited draft: 0x763E0 (the backup-RAM header check: "M3SEGA" and the game version, then
++   re-initialise the saved settings when the stored revision differs) ends in a tail call on both
++   paths (0x2F728 / 0x2F7D4), and its callers use the r3 that call leaves: return it. */
+@ 1 2 1
++undefined4 f_000763E0(void)
+@ 4 4 2
++  undefined4 extraout_r3;
++
+@ 9 13 1
++    return extraout_r3;
+@ 27 28 1
++  return extraout_r3;
+@ 30 31 0

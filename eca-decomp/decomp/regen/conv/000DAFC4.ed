@@ -1,0 +1,62 @@
+sha256 6cfc2f26a2df3a33322d7ae7e93136948503a37117b7e6024c6fba46ff76adcc
+@ 0 0 3
++/* hand-edited (generated C of 0xDAFC4, otherwise unchanged): the collision test walks its table of
++   boxes and triangles (in ROM) through one read cursor (decomp_rt.h RCUR32) instead of a ROM block
++   lookup per word: it made ~40% of the game's ROM reads in stage 1 driving. */
+@ 1 2 0
+@ 11 11 1
++        rcur_t rc_ = RCUR_INIT;   /* the collision table (ROM): one cursor */
+@ 72 73 1
++        (iVar6 = (int32_t)(((int32_t)RCUR32(&rc_, param_1))));
+@ 83 84 1
++                if (((((dVar20 <= ((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar5 + (uint32_t)(1) * 4u))))))) && (dVar22 <= ((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar5 + (uint32_t)(2) * 4u)))))))) && (dVar24 <= ((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar5 + (uint32_t)(3) * 4u)))))))) && (((((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar5 + (uint32_t)(4) * 4u)))))) <= dVar19) && (((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar5 + (uint32_t)(5) * 4u)))))) <= dVar21)) && ((pfVar8 = (uint32_t)((uint32_t)((piVar5 + (uint32_t)(7) * 4u)))), ((((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar5 + (uint32_t)(6) * 4u)))))) <= dVar23) && ((iVar7 = (int32_t)((((int32_t)RCUR32(&rc_, piVar5)) + (-1)))), ((-1) < iVar7)))))))
+@ 90 94 4
++                                (dVar26 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0x10) * 4u))))))));
++                                (dVar11 = (double_t_)(((double_t_)(BITS2F(RCUR32(&rc_, pfVar8))))));
++                                (dVar27 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0xf) * 4u))))))));
++                                (fVar1 = (float)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0xe) * 4u))))));
+@ 103 104 1
++                                                (iVar9 = (int32_t)(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0xd) * 4u)))));
+@ 112 116 4
++                                                        (dVar27 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-10) * 4u))))))));
++                                                        (dVar18 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-9) * 4u))))))));
++                                                        (dVar11 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0xc) * 4u))))))));
++                                                        (dVar17 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-7) * 4u))))))));
+@ 118 120 2
++                                                                (dVar14 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-6) * 4u))))))));
++                                                                (dVar15 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-4) * 4u))))))));
+@ 122 124 2
++                                                                        (dVar18 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-3) * 4u))))))));
++                                                                        (dVar17 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-1) * 4u))))))));
+@ 139 143 4
++                                                            (dVar27 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0xb) * 4u))))))));
++                                                            (dVar18 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-7) * 4u))))))));
++                                                            (dVar26 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-10) * 4u))))))));
++                                                            (dVar17 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-8) * 4u))))))));
+@ 145 147 2
++                                                                    (dVar14 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-4) * 4u))))))));
++                                                                    (dVar15 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-5) * 4u))))))));
+@ 149 151 2
++                                                                            (dVar18 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-1) * 4u))))))));
++                                                                            (dVar17 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-2) * 4u))))))));
+@ 162 166 4
++                                                                (dVar26 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0xc) * 4u))))))));
++                                                                (dVar18 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-8) * 4u))))))));
++                                                                (dVar11 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0xb) * 4u))))))));
++                                                                (dVar17 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-9) * 4u))))))));
+@ 168 170 2
++                                                                        (dVar14 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-5) * 4u))))))));
++                                                                        (dVar15 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-6) * 4u))))))));
+@ 172 174 2
++                                                                                (dVar18 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-2) * 4u))))))));
++                                                                                (dVar17 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-3) * 4u))))))));
+@ 195 196 1
++                                                                WR32(0x3B34ECu, ((int32_t)RCUR32(&rc_, piVar10)));
+@ 199 200 1
++                                                                WRF32(0x3B34F8u, BITS2F(RCUR32(&rc_, pfVar8)));
+@ 203 204 1
++                                                                WRF32(0x3B3508u, BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0x10) * 4u)))));
+@ 205 206 1
++                                                                WRF32(0x3B3510u, BITS2F(((int32_t)RCUR32(&rc_, (piVar10 + (uint32_t)(-0xf) * 4u)))));
+@ 226 227 1
++                (piVar5 = (uint32_t)(((piVar5 + (uint32_t)((((int32_t)RCUR32(&rc_, piVar5)) * 0x12)) * 4u) + (uint32_t)(7) * 4u)));

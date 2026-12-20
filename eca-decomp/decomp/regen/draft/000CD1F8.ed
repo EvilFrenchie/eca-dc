@@ -1,0 +1,9 @@
+sha256 6ab54bb388753ae0ae41f2ce2eba6c3bfdd41fec437f2c1b6d2efe3deb816f56
+@ 0 0 3
++/* hand-edited draft: 0xCD1F8 stores whole words to hardware registers it also reads byte by byte
++   (0xFE0DE140, stwbrx: Ghidra's expression is already byte-swapped); the stores are
++   written through the address, so each access keeps its own width. */
+@ 46 47 1
++      *(uint *)0xfe0de140 = uVar7 << 0x18 | (uVar7 & 0xff00) << 8 | uVar7 >> 8 & 0xff00 | uVar7 >> 0x18;
+@ 67 68 1
++      *(uint *)0xfe0de140 = uVar7 << 0x18 | (uVar7 & 0xff00) << 8 | uVar7 >> 8 & 0xff00 | uVar7 >> 0x18;

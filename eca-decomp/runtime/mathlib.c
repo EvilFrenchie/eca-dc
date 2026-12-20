@@ -10,7 +10,7 @@
  *    single-precision rounding and the same ROM tables, so the frame tests stay byte-identical and
  *    check every routine here;
  *  - MATHLIB_FAST (the Dreamcast): plain float arithmetic (fused multiply-adds) and sh4zam for sine/cosine (FSCA) and
- *    atan2 (results differ from the arcade's in the last bits; accepted 2026-12-10).
+ *    atan2 (results differ from the arcade's in the last bits).
  * Scratch registers the originals leave behind (f0-f11, r4-r7) are not reproduced except where a
  * caller may read them (sine/cosine in f1/f2 after the rotations). */
 #include "cpu.h"

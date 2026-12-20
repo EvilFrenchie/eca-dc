@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Choose which decompiled functions replace recompiled ones (docs/DECOMP.md).
+"""Choose which decompiled functions replace recompiled ones.
 
 Writes build/decomp/use.txt (tools/ppc2c.py leaves these out) and build/gen/decomp_NN.c (unity
 files including build/decomp/c/<addr>.c); the hot ones (a port's profile, ECA_HOT_LIST=<file>: the
@@ -39,7 +39,7 @@ elif mode == "range":
     use = conv[int(args[1]):int(args[2])]
 else:
     sys.exit(__doc__)
-# functions known to go wrong in decompiled form on paths the tests do not reach (docs/DECOMP.md)
+# functions known to go wrong in decompiled form on paths the tests do not reach
 bad = os.path.join(ROOT, "decomp", "exclude.txt")
 if os.path.exists(bad):
     exclude |= {int(x, 16) for x in open(bad).read().split()}

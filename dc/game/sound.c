@@ -1,5 +1,5 @@
-/* Sound: the game's sound-board commands played from the pre-rendered pack (tools/sndpack.py,
- * docs/SOUND.md) on the AICA's channels, driven from the SH-4 (no ARM program: all of sound RAM
+/* Sound: the game's sound-board commands played from the pre-rendered pack (tools/sndpack.py)
+ * on the AICA's channels, driven from the SH-4 (no ARM program: all of sound RAM
  * stays ours).
  *
  * The game writes MIDI-like messages to the sound board's USART (rt.c): A0 <group> <number> plays,
@@ -59,7 +59,7 @@ static clip_t *clips;
 static uint32_t ncmd, nclip;
 static const uint8_t engine_rpm[] = { 0, 16, 32, 48, 64, 80, 96, 112, 127 };   /* sndpack.py ENGINE_RPM */
 #define ENGINE_LEVELS 9
-#define ENGINE_PITCH_C 72.0f   /* the driver's engine pitch goes ~ as (revs + 72) (docs/SOUND.md) */
+#define ENGINE_PITCH_C 72.0f   /* the driver's engine pitch goes ~ as (revs + 72) */
 
 /* ---- sound RAM ---- */
 #define NSTREAM 9                  /* 0: music (stereo), 1-8: mono (8: the most a whole game needs at once) */

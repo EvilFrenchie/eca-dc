@@ -1,0 +1,34 @@
+sha256 e1bb4b4de09034853d7f06791793c2e42c0694882fa76ae3184e03b77d75e567
+@ 0 0 3
++/* hand-edited (generated C of 0xDBB14, otherwise unchanged): the triangle walk reads its table
++   through one read cursor (decomp_rt.h RCUR32) instead of an accessor call and page lookup per word:
++   it was the largest caller of the memory accessors in stage 1 (1.5% of the game thread). */
+@ 10 10 1
++        rcur_t rc_ = RCUR_INIT;   /* the triangle table (RAM): one cursor */
+@ 34 35 1
++                        if (((((param_2 <= ((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar3 + (uint32_t)(1) * 4u)))))))) && (param_4 <= ((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar3 + (uint32_t)(3) * 4u))))))))) && (((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar3 + (uint32_t)(4) * 4u))))))) <= param_2)) && (((((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar3 + (uint32_t)(5) * 4u))))))) <= param_3) && ((pfVar6 = (uint32_t)((uint32_t)((piVar3 + (uint32_t)(7) * 4u)))), (((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar3 + (uint32_t)(6) * 4u))))))) <= param_4))) && ((iVar5 = (int32_t)((((int32_t)RCUR32(&rc_, (uint32_t)(piVar3))) + (-1)))), ((-1) < iVar5)))))
+@ 41 42 1
++                                        (fVar1 = (float)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-0x10)) * 4u)))))));
+@ 45 46 1
++                                                (fVar2 = (float)(((-(((float)(((float)RS(FMADD_(((double_t_)(BITS2F(RCUR32(&rc_, (uint32_t)(pfVar6))))), param_2, ((double_t_)(((float)((((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-0xf)) * 4u))))))) * param_4)))))))))) + BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-0xe)) * 4u))))))) / fVar1)));
+@ 49 53 4
++                                                        (dVar10 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-10)) * 4u)))))))));
++                                                        (dVar12 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-9)) * 4u)))))))));
++                                                        (dVar9 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-0xc)) * 4u)))))))));
++                                                        (dVar14 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-7)) * 4u)))))))));
+@ 55 57 2
++                                                                (dVar11 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-6)) * 4u)))))))));
++                                                                (dVar13 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-4)) * 4u)))))))));
+@ 59 61 2
++                                                                        (dVar12 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-3)) * 4u)))))))));
++                                                                        (dVar14 = (double_t_)(((double_t_)(BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-1)) * 4u)))))))));
+@ 75 76 1
++                                                                                        WR32(0x3B34ECu, ((int32_t)RCUR32(&rc_, (uint32_t)(piVar7))));
+@ 80 81 1
++                                                                                        WRF32(0x3B34F8u, BITS2F(RCUR32(&rc_, (uint32_t)(pfVar6))));
+@ 82 83 1
++                                                                                        WRF32(0x3B3500u, BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-0xe)) * 4u))))));
+@ 85 86 1
++                                                                                        WRF32(0x3B3510u, BITS2F(((int32_t)RCUR32(&rc_, (uint32_t)((piVar7 + (uint32_t)((-0xf)) * 4u))))));
+@ 103 104 1
++                        (piVar3 = (uint32_t)(((piVar3 + (uint32_t)((((int32_t)RCUR32(&rc_, (uint32_t)(piVar3))) * 0x12)) * 4u) + (uint32_t)(7) * 4u)));

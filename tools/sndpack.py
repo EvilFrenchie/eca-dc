@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/sndpack.py: the Dreamcast build's sound, build/disc/data/eca.sndpack (docs/SOUND.md).
+"""tools/sndpack.py: the Dreamcast build's sound, build/disc/data/eca.sndpack.
 
 The game drives the Model 3 sound board with MIDI-like commands (A0 <group> <number>, A8 70 <rpm>);
 the board's 68000 driver streams samples from 16 MB of ROM through the SCSP. Nothing of that can run
@@ -7,7 +7,7 @@ on the Dreamcast, so this tool plays every command on the real driver offline (t
 Supermodel's 68000 and SCSP, the player's own sound ROMs) and stores what it plays as AICA ADPCM:
 music tracks with their loops, effects (one-shots and loops), the engine at a ladder of RPM levels.
 The pack also holds the command table: what each command does (play, stop, exclusive channels), as
-measured on the driver (docs/SOUND.md "The command protocol").
+measured on the driver.
 
     make -C tools/sndrender all     # build/sndrender, build/adpcm (needs a built Supermodel tree)
     python3 tools/sndpack.py        # renders into build/snd/ (kept: later runs reuse them)
@@ -27,7 +27,7 @@ ADPCM = os.path.join(ROOT, 'build', 'adpcm')
 SR = 44100                    # the board's output rate
 FPS = 57.524                  # Model 3 frames (the game sends its commands frame by frame)
 
-# ---- the command protocol (measured with sndrender: docs/SOUND.md) ----
+# ---- the command protocol (measured with sndrender) ----
 # The game's start-up: the board's reset (FF), then the set-up the game sends before anything plays.
 PREFIX = [(0, 0xFF)] + [(900, b) for m in ((0xA0, 0x00, 0x02), (0xA0, 0x12, 0x00), (0xA0, 0x14, 0x01),
                                            (0xA0, 0x14, 0x03), (0xA0, 0x11, 0x04), (0xA0, 0x12, 0x00)) for b in m]

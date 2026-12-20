@@ -1,0 +1,7 @@
+sha256 898e7f19b1d1f2523d2423d6591602d7ef66d87b68dc70dd912fd56dfa07a779
+@ 0 1 2
++/* hand fix: Ghidra typed this void; it returns 0x8FDD0's float result in f1
++   (a random value from 0xC3C10 shaped by 0x8FDD0). */
+@ 4 5 1
++  uint uVar1;
+@ 12 13 0

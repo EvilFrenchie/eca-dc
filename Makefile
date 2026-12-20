@@ -1,6 +1,6 @@
 # eca-dc: the Dreamcast port. The game code (recompiled and decompiled), its shared runtime and the
 # host runner come from the eca-decomp submodule; this repository adds the Dreamcast platform
-# (dc/game), the asset tools and the disc. docs/LAYOUT.md says how the two fit together.
+# (dc/game), the asset tools and the disc.
 #
 #   make setup          gamedata/ and .venv shared with eca-decomp/ (links)
 #   make gen            the hybrid game code: eca-decomp/build/gen (decomp/verified-run.txt, this
@@ -8,11 +8,9 @@
 #   make dc             build/eca-dc.elf (KallistiOS: source /opt/toolchains/dc/kos/environ.sh first)
 #   make cdi            build/eca-dc.cdi
 #   make analyse        once per checkout: the Ghidra project and drafts (GHIDRA=<Ghidra folder>),
-#                       and the machine-code transliterations, regenerated from gamedata/
+#                       and the files kept as edits over a tool's output (eca-decomp/tools/regen.py)
 #   make assets         the disc's models, textures and sound from gamedata/ (tools/make_assets.sh)
 #   make assets-runner  build/eca-host-assets: the host runner with the model-pack writer (dc/game/modelpack.c)
-#   make check          eca-decomp's frame tests and long runs with this port's hot list, then the
-#                       Dreamcast image (tools/check.sh); make check-quick: frame tests and the image
 DECOMP := eca-decomp
 # Python with capstone (tools/ppc2c.py) and with pycparser (tools/decomp2c.py)
 PY := $(if $(wildcard .venv/bin/python),$(CURDIR)/.venv/bin/python,python3)
@@ -21,7 +19,7 @@ PYC ?= python3
 # DIRECT_CALLS=0 for the register bridge everywhere
 DIRECT_CALLS ?= 1
 HOT := $(CURDIR)/dc/game/hot.txt
-.PHONY: setup analyse gen dc cdi assets assets-runner check check-quick
+.PHONY: setup analyse gen dc cdi assets assets-runner
 
 setup:
 	@[ -e $(DECOMP)/gamedata ] || ln -s ../gamedata $(DECOMP)/gamedata
@@ -29,13 +27,16 @@ setup:
 
 analyse:
 	cd $(DECOMP) && mkdir -p build && rm -f build/decomp/use.txt && ECA_HOT_LIST=$(HOT) $(PY) tools/ppc2c.py > build/ppc2c.log
-	cd $(DECOMP) && $(PY) tools/translit_build.py apply
+	cd $(DECOMP) && $(PY) tools/regen.py apply translit
 	cd $(DECOMP) && tools/ghidra_rebuild.sh
+	cd $(DECOMP) && $(PY) tools/regen.py apply draft
 
 gen:
-	@[ -d $(DECOMP)/build/decomp/raw ] || { echo "no Ghidra drafts in $(DECOMP)/build/decomp/raw ($(DECOMP)/docs/DECOMP.md)"; exit 1; }
-ifeq ($(DIRECT_CALLS),1)
+	@[ -d $(DECOMP)/build/decomp/raw ] || { echo "no Ghidra drafts in $(DECOMP)/build/decomp/raw: run make analyse"; exit 1; }
 	cd $(DECOMP) && tools/dcall_list.sh decomp/verified-run.txt > build/decomp/dcall.txt
+	cd $(DECOMP) && DECOMP_NO_FINAL=decomp/regen/conv.txt DECOMP_OUT=build/decomp/base DECOMP_DCALL=build/decomp/dcall.txt $(PYC) tools/decomp2c.py > build/decomp2c-base.log
+	cd $(DECOMP) && $(PY) tools/regen.py apply conv
+ifeq ($(DIRECT_CALLS),1)
 	cd $(DECOMP) && DECOMP_DCALL=build/decomp/dcall.txt $(PYC) tools/decomp2c.py > build/decomp2c.log
 else
 	cd $(DECOMP) && DECOMP_BRIDGE_ONLY=1 $(PYC) tools/decomp2c.py > build/decomp2c.log
@@ -55,8 +56,3 @@ assets:
 assets-runner:
 	$(MAKE) -C $(DECOMP) -f host/Makefile.host -j10 OUT=$(CURDIR)/build/eca-host-assets OBJ=build/host-obj-ext \
 	    EXT_SRCS=$(CURDIR)/dc/game/modelpack.c EXT_CFLAGS=-I$(CURDIR)/dc/game
-
-check:
-	tools/check.sh
-check-quick:
-	tools/check.sh --quick

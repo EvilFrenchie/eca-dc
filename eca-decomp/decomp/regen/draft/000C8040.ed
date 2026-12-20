@@ -1,0 +1,7 @@
+sha256 49ca64ef4248e10fa52dfbda15adca270e73e52ef86f2a1e4e64b1a4839ce540
+@ 0 0 3
++/* hand-edited draft: 0xC8040 stores whole words to hardware registers it also reads byte by byte
++   (0xF118000C, stwbrx: Ghidra's expression is already byte-swapped); the stores are
++   written through the address, so each access keeps its own width. */
+@ 28 29 1
++  *(uint *)0xf118000c = 0x3000000;

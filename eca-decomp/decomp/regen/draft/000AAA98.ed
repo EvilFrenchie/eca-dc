@@ -1,0 +1,9 @@
+sha256 4ed27ffff731085c437bef77d8c4cb8aef80d0cca2625b76c8087cb49081d799
+@ 0 0 1
++/* hand-edited draft: 0xAAA98 ends with the tail call 0xAAA08, and its callers read the r3 that call leaves: return it. */
+@ 1 2 1
++undefined4 f_000AAA98(void)
+@ 4 4 1
++  undefined4 extraout_r3;
+@ 17 18 1
++  return extraout_r3;

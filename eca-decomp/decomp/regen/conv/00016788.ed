@@ -1,0 +1,70 @@
+sha256 bfb7f975d100f1180d82b4118fcb0d2d22470e5cc68a5e89694e99d0f7a86c60
+@ 1 3 14
++/* 0x16788 model_draw_animated: an animated model: object handler that writes Real3D nodes itself.
++   The generated C, plus (ECA_MEMO_16788) a memo of the mode-0 matrix: most of these objects (245 of
++   251 in play at frame 6000) are mode 0, whose matrix (translation, rotations about Y, X, Z, scale)
++   depends only on fields of the object; when those are unchanged since its last step the matrix
++   is the one computed then, so the five matrix-library calls are skipped. Off by default
++   (-DECA_MEMO_16788): exact (frame tests, and a Dreamcast shadow check, ECA_MEMO_CHECK: 289,156 hits
++   compared, none different), ~1.5% of the game step, but its builds reach the care-timer crash at
++   Real3D 14,314, as some other builds' timing does. */
++#ifdef ECA_MEMO_16788
++#define MEMO16788_N 512
++struct memo16788_ { uint32_t obj; uint32_t key[9]; fpr_t m[12]; };
++static struct memo16788_ memo16788[MEMO16788_N];
++uint32_t memo16788_hits, memo16788_misses;
++#endif
+@ 58 58 31
++#ifdef ECA_MEMO_16788
++        /* mode 0 (no camera term): the matrix is a function of position, angles and scale only;
++           unchanged since this object's last step, it is the matrix computed then (restored as
++           the FPRs held it), stored and drawn as before */
++        struct memo16788_ *mo_ = 0;
++        uint32_t mk_[9];
++        if (bp_param_1) {
++            int32_t md_ = BRD32S(bp_param_1, 248, (uint32_t)((param_1 + 0xf8)));
++            if (md_ != 1 && md_ != 2 && md_ != 3) {
++                static const uint16_t off_[9] = { 0x74, 0x78, 0x7C, 0x80, 0x84, 0x88, 0xEC, 0xF0, 0xF4 };
++                for (int k = 0; k < 9; k++) mk_[k] = RW(bp_param_1 + off_[k])->w;
++                mo_ = &memo16788[((uint32_t)param_1 >> 4) & (MEMO16788_N - 1)];
++#ifdef ECA_MEMO_CHECK   /* shadow check: compute anyway, compare with the memo (below) */
++                if (0) {
++#else
++                if (mo_->obj == (uint32_t)param_1 && !__builtin_memcmp(mo_->key, mk_, sizeof mk_)) {
++#endif
++                    for (int k = 0; k < 12; k++) g_cpu->f[20 + k] = mo_->m[k];
++                    /* and the registers the skipped calls leave: f1-f3 the scale (the last call's
++                       arguments), r7 this function's return point (the rotations copy LR there) */
++                    g_cpu->f[1] = (fpr_t)((double_t_)(BRDF32(bp_param_1, 236, (uint32_t)((param_1 + 0xec)))));
++                    g_cpu->f[2] = (fpr_t)((double_t_)(BRDF32(bp_param_1, 240, (uint32_t)((param_1 + 0xf0)))));
++                    g_cpu->f[3] = (fpr_t)((double_t_)(BRDF32(bp_param_1, 244, (uint32_t)((param_1 + 0xf4)))));
++                    g_cpu->r[7] = DRET_;
++                    memo16788_hits++;
++                    mo_ = 0;
++                    goto memo_hit_;
++                }
++            }
++        }
++#endif
+@ 95 95 21
++#ifdef ECA_MEMO_16788
++#ifdef ECA_MEMO_CHECK
++        if (mo_ && mo_->obj == (uint32_t)param_1 && !__builtin_memcmp(mo_->key, mk_, sizeof mk_)) {
++            static unsigned bad_;
++            for (int k = 0; k < 12; k++)
++                if (mo_->m[k] != g_cpu->f[20 + k] && bad_++ < 20) {
++                    extern void rt_diag(const char *fmt, ...);
++                    union { float f; uint32_t u; } a_ = { (float)mo_->m[k] }, b_ = { (float)g_cpu->f[20 + k] };
++                    rt_diag("memo 16788: object %08X element %d memo %08X computed %08X\n", param_1, k, a_.u, b_.u);
++                }
++            memo16788_hits++;
++        }
++#endif
++        if (mo_) {
++            mo_->obj = (uint32_t)param_1;
++            __builtin_memcpy(mo_->key, mk_, sizeof mk_);
++            for (int k = 0; k < 12; k++) mo_->m[k] = g_cpu->f[20 + k];
++            memo16788_misses++;
++        }
++        memo_hit_:
++#endif
